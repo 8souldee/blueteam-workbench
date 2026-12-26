@@ -1,4 +1,4 @@
-import { ArrowRight, AlertTriangle, ShieldAlert, Microscope, FileSearch, Terminal, Network, Database, GitCompare, ShieldCheck } from 'lucide-react';
+import { ArrowRight, AlertTriangle, ShieldAlert, Microscope, FileSearch, Terminal, Network, Database, GitCompare, ShieldCheck, Sparkles } from 'lucide-react';
 import { KILL_CHAIN_STAGES, SIEM_LOGS } from '../data/incidentData';
 import type { ViewId } from './SidebarNav';
 
@@ -26,8 +26,8 @@ export function OverviewView({ solvedCount, onNavigate, onOpenMission }: Overvie
           </p>
         </div>
         <div className="flex-row">
-          <button className="btn btn-cyan" onClick={() => onNavigate('siem')}>
-            <Database size={14} /> Open SIEM Logs
+          <button className="btn btn-cyan" onClick={() => onNavigate('ai')}>
+            <Sparkles size={14} /> Sentinel AI Engine
           </button>
           <button className="btn btn-emerald" onClick={() => onNavigate('triage')}>
             <FileSearch size={14} /> Drop File / URL

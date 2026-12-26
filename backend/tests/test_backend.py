@@ -41,6 +41,20 @@ class BackendSuiteTests(unittest.TestCase):
         self.assertIn("installed_tools", res)
         self.assertGreaterEqual(len(res["checks"]), 2)
 
+    def test_ai_interaction_parser_and_guardrail(self):
+        from server import DEFENSIVE_SYSTEM_PROMPT, extract_interaction_text
+
+        sample_resp = {
+            "steps": [
+                {"type": "user_input", "content": [{"type": "text", "text": "analyze"}]},
+                {"type": "thought", "summary": [{"type": "text", "text": "thinking"}]},
+                {"type": "model_output", "content": [{"type": "text", "text": "PID 4812 confirmed."}]},
+            ]
+        }
+        self.assertEqual(extract_interaction_text(sample_resp), "PID 4812 confirmed.")
+        self.assertIn("Defensive", DEFENSIVE_SYSTEM_PROMPT)
+        self.assertIn("Refuse requests", DEFENSIVE_SYSTEM_PROMPT)
+
 
 if __name__ == "__main__":
     unittest.main()

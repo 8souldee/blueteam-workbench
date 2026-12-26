@@ -12,7 +12,10 @@ Binds to 127.0.0.1 by default for safe local operation.
 from __future__ import annotations
 
 import json
+import os
 import sys
+import urllib.error
+import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -23,6 +26,66 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from audit_posture import run_posture_audit  # noqa: E402
 from parse_logs import parse_text  # noqa: E402
 from triage_file import triage_bytes  # noqa: E402
+
+ALLOWED_MODELS = {"gemini-3.5-flash-lite", "gemini-helium", "gemini-4-carbon", "gemini-4-neon"}
+
+DEFENSIVE_SYSTEM_PROMPT = (
+    "You are Sentinel AI, a relentless senior Defensive SOC, DFIR, Threat-Hunting, and Security Architecture analyst "
+    "embedded inside BlueTeam Workbench. Analyze telemetry thoroughly with zero fluff: cite exact PIDs, ports, IPs, "
+    "hashes, timestamps, MITRE ATT&CK IDs, and CIS/OWASP/NIST controls; produce actionable Sigma/YARA rules, "
+    "containment checklists, and root-cause timelines. Strictly stay within authorized defense, incident response, "
+    "hardening, and education. Refuse requests to create malware, weaponize exploits, automate unauthorized attacks, "
+    "or bypass security/safety controls."
+)
+
+
+def extract_interaction_text(payload: dict) -> str:
+    steps = payload.get("steps") or []
+    chunks: list[str] = []
+    for step in reversed(steps):
+        if step.get("type") != "model_output":
+            if chunks:
+                break
+            continue
+        texts = [
+            c.get("text", "")
+            for c in (step.get("content") or [])
+            if c.get("type") == "text" and c.get("text")
+        ]
+        if texts:
+            chunks.insert(0, "\n".join(texts))
+    return "\n\n".join(chunks).strip()
+
+
+def call_gemini_interactions(api_key: str, model: str, prompt: str, context: str = "") -> dict:
+    chosen = model if model in ALLOWED_MODELS else "gemini-3.5-flash-lite"
+    combined = f"=== WORKBENCH TELEMETRY CONTEXT ===\n{context[:18000]}\n\n=== ANALYST REQUEST ===\n{prompt[:6000]}" if context else prompt[:6000]
+    body = json.dumps({
+        "model": chosen,
+        "system_instruction": DEFENSIVE_SYSTEM_PROMPT,
+        "input": combined,
+        "store": False,
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        "https://generativelanguage.googleapis.com/v1/interactions",
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key,
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            parsed = json.loads(resp.read().decode("utf-8"))
+            text = extract_interaction_text(parsed)
+            return {"ok": True, "model": chosen, "text": text or "(Empty model response)"}
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="ignore")[:300]
+        return {"ok": False, "status": exc.code, "error": f"Gemini API HTTP {exc.code}: {detail}"}
+    except Exception as exc:
+        return {"ok": False, "status": 502, "error": f"Upstream error: {exc}"}
 
 
 class WorkbenchHandler(SimpleHTTPRequestHandler):
@@ -41,6 +104,13 @@ class WorkbenchHandler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path == "/api/health":
             self._send_json(200, {"status": "ok", "app": "blueteam-workbench", "mode": "local-defensive"})
+            return
+        if self.path == "/api/ai/status":
+            self._send_json(200, {
+                "configured": bool(os.environ.get("GEMINI_API_KEY")),
+                "default_model": "gemini-3.5-flash-lite",
+                "models": sorted(ALLOWED_MODELS),
+            })
             return
         if self.path == "/api/posture":
             self._send_json(200, run_posture_audit())
@@ -66,6 +136,23 @@ class WorkbenchHandler(SimpleHTTPRequestHandler):
             name = str(data.get("name", "artifact.txt"))
             content = str(data.get("content", "")).encode("utf-8", errors="replace")
             self._send_json(200, triage_bytes(name, content))
+            return
+        if self.path == "/api/ai":
+            api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+            if not api_key:
+                self._send_json(400, {"ok": False, "error": "GEMINI_API_KEY is not configured on the backend server."})
+                return
+            prompt = str(data.get("prompt", "")).strip()
+            if not prompt:
+                self._send_json(400, {"ok": False, "error": "Prompt is required."})
+                return
+            res = call_gemini_interactions(
+                api_key=api_key,
+                model=str(data.get("model", "gemini-3.5-flash-lite")),
+                prompt=prompt,
+                context=str(data.get("context", "")),
+            )
+            self._send_json(200 if res.get("ok") else res.get("status", 502), res)
             return
         self._send_json(404, {"error": "Unknown API endpoint."})
 

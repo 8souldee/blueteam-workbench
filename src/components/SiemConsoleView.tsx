@@ -139,7 +139,6 @@ export function SiemConsoleView({ onSendToChef }: SiemConsoleViewProps) {
               <th>Severity</th>
               <th>Host &amp; Source</th>
               <th>{parseCustom ? 'Summary & Parsed JSON / Telemetry' : 'Summary & Raw Log Line'}</th>
-              <th>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -174,9 +173,20 @@ export function SiemConsoleView({ onSendToChef }: SiemConsoleViewProps) {
                     <div style={{ color: 'var(--text-primary)' }}>{log.host}</div>
                     <div className="text-muted">{log.source}</div>
                   </td>
-                  <td style={{ minWidth: 280 }}>
-                    <div style={{ color: 'var(--text-primary)', fontWeight: 600, marginBottom: 4 }}>
-                      {log.summary}
+                  <td style={{ minWidth: 200 }}>
+                    <div className="flex-between" style={{ marginBottom: 4, gap: 6 }}>
+                      <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
+                        {log.summary}
+                      </span>
+                      {log.chefPayload && (
+                        <button
+                          className="btn btn-sm btn-amber"
+                          style={{ padding: '2px 8px', fontSize: 11 }}
+                          onClick={() => onSendToChef(log.chefPayload!, log.chefHint)}
+                        >
+                          Decode <ArrowUpRight size={11} />
+                        </button>
+                      )}
                     </div>
                     {isCustomParsed && parsed ? (
                       <pre
@@ -208,22 +218,12 @@ export function SiemConsoleView({ onSendToChef }: SiemConsoleViewProps) {
                       </div>
                     )}
                   </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
-                    {log.chefPayload && (
-                      <button
-                        className="btn btn-sm btn-amber"
-                        onClick={() => onSendToChef(log.chefPayload!, log.chefHint)}
-                      >
-                        Decode <ArrowUpRight size={12} />
-                      </button>
-                    )}
-                  </td>
                 </tr>
               );
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: 28, color: 'var(--text-muted)' }}>
+                <td colSpan={5} style={{ textAlign: 'center', padding: 28, color: 'var(--text-muted)' }}>
                   No telemetry events match your current filters. Try clearing the search box.
                 </td>
               </tr>

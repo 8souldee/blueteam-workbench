@@ -20,9 +20,10 @@ An AMOLED true-black, cross-device (laptop, tablet, mobile PWA) cybersecurity wo
 6. **SecOps Command Deck** — Interactive sandboxed **Kali Linux terminal**, **Nmap** port scanner tables, **Burp Suite** HTTP Proxy/Repeater header auditor, and **OSINT Search-Dork Builder**.
 7. **Python Automation & Tool Matrix** — Copyable PyCharm script panel (`backend/parse_logs.py`) + searchable 24-entry tool matrix covering Enterprise Stack, Log Pipelines, DFIR, Legacy RATs, and Kali/Recon.
 8. **Guided "Hunt the Incursion" Mission Tracker** — Collapsible objective drawer verifying 3 core IOCs (C2 domain, malicious PID/process, and persistence key) with hints and closure report export.
+9. **Sentinel AI — Defensive Threat-Hunting Engine** — Integrates your own Gemini API key (`gemini-3.5-flash-lite` default, plus `gemini-helium` & `gemini-4-carbon`, `store: false`) via backend `GEMINI_API_KEY` proxy or session-only browser memory, with instant offline playbook fallback (attack-chain correlation, Sigma/YARA rule generation, containment checklists, obfuscation breakdowns, executive reports). Strictly defensive & authorized.
 
 ## Footprint
-Under **1 MB** built (well below the 300 MB budget) with **zero external API keys required**.
+Under **1 MB** built (well below the 300 MB budget) with **zero external API keys required** to run.
 
 ## Quickstart
 
@@ -39,7 +40,10 @@ python3 backend/parse_logs.py
 python3 backend/triage_file.py backend/sample_data/custom_app_logs.txt
 python3 backend/audit_posture.py
 python3 -m unittest backend/tests/test_backend.py
-python3 backend/server.py 8080   # serves dist/ + /api/* on 127.0.0.1
+
+# Serve app + local APIs (optional: export GEMINI_API_KEY for live Sentinel AI)
+export GEMINI_API_KEY="your-key-from-google-ai-studio"
+python3 backend/server.py 8080
 ```
 
 ## License

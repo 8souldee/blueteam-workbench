@@ -9,6 +9,7 @@ import {
   Code2,
   Shield,
   Lock,
+  Sparkles,
 } from 'lucide-react';
 
 export type ViewId =
@@ -16,6 +17,7 @@ export type ViewId =
   | 'killchain'
   | 'siem'
   | 'dfir'
+  | 'ai'
   | 'triage'
   | 'graph'
   | 'deck'
@@ -41,7 +43,8 @@ const ITEMS: Array<{
   { id: 'killchain', label: 'Red vs. Blue Chain', short: 'Chain', icon: GitCompare, badge: '5', activeClass: 'active-crimson' },
   { id: 'siem', label: 'SIEM Log Console', short: 'SIEM', icon: Database, badge: '27', activeClass: 'active' },
   { id: 'dfir', label: 'DFIR & Malware Lab', short: 'DFIR', icon: Microscope, badge: '6', activeClass: 'active-amber' },
-  { section: 'Unified SecOps', id: 'triage', label: 'Universal Drop-Box', short: 'Triage', icon: FileSearch, badge: 'NEW', activeClass: 'active-emerald' },
+  { section: 'Unified SecOps', id: 'ai', label: 'Sentinel AI Engine', short: 'AI', icon: Sparkles, badge: '3.5', activeClass: 'active' },
+  { id: 'triage', label: 'Universal Drop-Box', short: 'Triage', icon: FileSearch, badge: 'NEW', activeClass: 'active-emerald' },
   { id: 'graph', label: 'Exposure Graph', short: 'Graph', icon: Network, activeClass: 'active-crimson' },
   { id: 'deck', label: 'Nmap / Burp / Kali', short: 'Deck', icon: Terminal, badge: 'SIM', activeClass: 'active-coral' },
   { section: 'Arsenal & ETL', id: 'arsenal', label: 'Python & Tool Matrix', short: 'Tools', icon: Code2, badge: '24', activeClass: 'active' },
@@ -92,7 +95,7 @@ export function SidebarNav({ active, onSelect, mobileOpen, onCloseMobile }: Side
       </aside>
 
       <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
-        {(['overview', 'siem', 'dfir', 'triage', 'deck'] as ViewId[]).map((id) => {
+        {(['overview', 'siem', 'dfir', 'ai', 'deck'] as ViewId[]).map((id) => {
           const meta = ITEMS.find((i) => i.id === id)!;
           const Icon = meta.icon;
           return (

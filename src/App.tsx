@@ -10,6 +10,7 @@ import { ArsenalView } from './components/ArsenalView';
 import { UniversalTriageView } from './components/UniversalTriageView';
 import { ExposureGraphView } from './components/ExposureGraphView';
 import { CommandDeckView } from './components/CommandDeckView';
+import { AiEngineView } from './components/AiEngineView';
 import { MISSION_OBJECTIVES } from './data/missionConfig';
 
 export function App() {
@@ -85,6 +86,7 @@ export function App() {
           {view === 'killchain' && <KillChainView onNavigate={setView} />}
           {view === 'siem' && <SiemConsoleView onSendToChef={handleSendToChef} />}
           {view === 'dfir' && <DfirLabView incomingPayload={chefIncoming} />}
+          {view === 'ai' && <AiEngineView />}
           {view === 'triage' && <UniversalTriageView />}
           {view === 'graph' && <ExposureGraphView />}
           {view === 'deck' && <CommandDeckView />}
