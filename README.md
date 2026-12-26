@@ -1,0 +1,46 @@
+# BlueTeam Workbench — SOC, DFIR & Incident Response Simulator
+
+An AMOLED true-black, cross-device (laptop, tablet, mobile PWA) cybersecurity workbench combining an interactive **Quasar/DarkLedger-RAT incident response simulator** with **real client-side defensive triage tools** and a **zero-dependency Python CLI & server suite**.
+
+> **Safety & Authorization Note:** All threat scenarios, IPs (`198.51.100.42`, `203.0.113.77`, `192.0.2.15` — RFC 5737), and domains (`sync-edge.cobalt-relay.example` — RFC 2606) are fictional, safe documentation indicators. Static triage tools never execute uploaded files.
+
+## What's Inside
+
+1. **Red vs. Blue Kill-Chain Comparator** — Side-by-side split view contrasting scripted adversary steps against noisy real-time Blue Team visibility, partial firewall blocks, and blind spots.
+2. **Multi-Source SIEM Console (Splunk / Sentinel / ELK + NXLog style)** — Searchable, filterable viewer across 5 feeds (`Network & Firewall`, `System & Security`, `Unstructured Custom App Logs`, `Cloud *aaS Logs` with 14-min lag, and `Endpoint Memory RAM Dump`) with a live **Python ETL toggle** that parses messy raw text into structured JSON.
+3. **Interactive DFIR & Malware Analysis Lab**:
+   - **Working CyberChef & `strings` Utility** (Base64, PowerShell UTF-16LE Base64, Hex, XOR Key + 256-key brute-force, ROT13, URL decode, ASCII `strings`, SHA-256, IOC auto-extraction)
+   - **Wireshark Packet Inspector** with display filter, protocol dissection, Hex/ASCII byte dump, and 1-click CyberChef handoff
+   - **FTK Imager & Autopsy** carved disk image & registry hive panel
+   - **VirusTotal** simulated multi-engine hash/IP/domain lookup
+   - **ANY.RUN & VMware Sandbox** dynamic process execution tree
+   - **Ghidra Decompiler** annotated pseudo-code revealing the XOR `0x5A` C2 config
+4. **Universal Drop-Box Static Triage & Gap Analyzer** — Drop any real file or paste code/URL/logs to compute SHA-256, Shannon entropy, magic-byte mismatches, ransomware/macro/secret/OWASP cues, and CIS/NIST/OWASP control gaps offline.
+5. **Unified Attack-Path Exposure Graph** — Interactive SVG kill-chain map with live "Kill-Chain Breaker" choke-point mitigation simulation.
+6. **SecOps Command Deck** — Interactive sandboxed **Kali Linux terminal**, **Nmap** port scanner tables, **Burp Suite** HTTP Proxy/Repeater header auditor, and **OSINT Search-Dork Builder**.
+7. **Python Automation & Tool Matrix** — Copyable PyCharm script panel (`backend/parse_logs.py`) + searchable 24-entry tool matrix covering Enterprise Stack, Log Pipelines, DFIR, Legacy RATs, and Kali/Recon.
+8. **Guided "Hunt the Incursion" Mission Tracker** — Collapsible objective drawer verifying 3 core IOCs (C2 domain, malicious PID/process, and persistence key) with hints and closure report export.
+
+## Footprint
+Under **1 MB** built (well below the 300 MB budget) with **zero external API keys required**.
+
+## Quickstart
+
+### Frontend (React + Vite + Single-File PWA)
+```bash
+npm install
+npm run dev      # local development
+npm run build    # outputs self-contained dist/index.html
+```
+
+### Python Defensive Backend & CLI (stdlib only)
+```bash
+python3 backend/parse_logs.py
+python3 backend/triage_file.py backend/sample_data/custom_app_logs.txt
+python3 backend/audit_posture.py
+python3 -m unittest backend/tests/test_backend.py
+python3 backend/server.py 8080   # serves dist/ + /api/* on 127.0.0.1
+```
+
+## License
+Private repository — all rights reserved.

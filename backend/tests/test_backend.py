@@ -1,0 +1,46 @@
+import base64
+import sys
+import unittest
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BACKEND_DIR))
+
+from audit_posture import run_posture_audit  # noqa: E402
+from parse_logs import parse_text  # noqa: E402
+from triage_file import triage_bytes  # noqa: E402
+
+
+class BackendSuiteTests(unittest.TestCase):
+    def test_parse_custom_logs_extracts_c2_and_pid(self):
+        sample = (BACKEND_DIR / "sample_data" / "custom_app_logs.txt").read_text(encoding="utf-8")
+        events = parse_text(sample)
+        self.assertEqual(len(events), 5)
+        alert = next(e for e in events if e["severity"] == "CRITICAL")
+        self.assertEqual(alert["pid"], 4812)
+        self.assertEqual(alert["dst_ip"], "198.51.100.42")
+        self.assertEqual(alert["dst_port"], 4443)
+        decoded = base64.b64decode(alert["encoded_payload"]).decode("utf-8")
+        self.assertIn("sync-edge.cobalt-relay.example", decoded)
+
+    def test_triage_detects_ransomware_and_secrets(self):
+        data = b'vssadmin delete shadows /all /quiet\nAWS_KEY=AKIAIOSFODNN7EXAMPLE\n'
+        report = triage_bytes("sample.txt", data)
+        self.assertGreaterEqual(report["risk_score"], 60)
+        self.assertIn(report["verdict"], ("HIGH RISK", "MALICIOUS / CRITICAL"))
+        self.assertEqual(len(report["sha256"]), 64)
+
+    def test_triage_detects_pe_masquerading(self):
+        report = triage_bytes("invoice.pdf", b"MZ\x90\x00" + b"\x00" * 64)
+        self.assertTrue(report["magic_mismatch"])
+        self.assertTrue(any(f["id"] == "MAGIC-001" for f in report["findings"]))
+
+    def test_posture_audit_structure(self):
+        res = run_posture_audit()
+        self.assertIn("checks", res)
+        self.assertIn("installed_tools", res)
+        self.assertGreaterEqual(len(res["checks"]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

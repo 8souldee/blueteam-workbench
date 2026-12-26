@@ -1,0 +1,18 @@
+{
+  "name": "BlueTeam Workbench: SOC & IR Simulator",
+  "short_name": "BlueTeam",
+  "description": "Cross-device AMOLED SOC, DFIR, Malware Triage & Incident Response Workbench",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#00E5FF",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

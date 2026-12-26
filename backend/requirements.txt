@@ -1,0 +1,4 @@
+# Core CLI tools & local server require ZERO third-party packages (Python 3.10+ stdlib only).
+# Optional future API extensions:
+# fastapi>=0.115
+# uvicorn>=0.32

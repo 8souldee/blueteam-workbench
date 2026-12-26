@@ -1,0 +1,5 @@
+2026-12-26 08:10:02Z :: [ledger_agent] INFO host=FIN-WKS-042 user=m.patel pid=2210 -> gc_cycle complete heap_mb=142 status=ok
+2026-12-26 08:15:39Z | [telemetry_shim] WARN host=FIN-WKS-042 pid=4812 -> mutex=Global\QL_RAT_2026_MUTEX state=locked blob=c3luYy1lZGdlLmNvYmFsdC1yZWxheS5leGFtcGxl
+2026-12-26 08:18:46Z :: [net_bridge] ALERT host=FIN-WKS-042 user=m.patel pid=4812 dst=198.51.100.42:4443 -> socket_open b64=aHR0cHM6Ly9zeW5jLWVkZ2UuY29iYWx0LXJlbGF5LmV4YW1wbGU6NDQ0My9hcGkvdjIvYmVhY29u retry=45s
+2026-12-26 08:21:04Z | [sync_worker] WARN host=FIN-WKS-042 pid=2210 -> cache_flush slow ms=814 queue_depth=19
+2026-12-26 08:22:55Z :: [cfg_loader] ERR host=FIN-WKS-042 pid=4812 -> raw_hex=73796e632d656467652e636f62616c742d72656c61792e6578616d706c65 xor_hint=0x5A
