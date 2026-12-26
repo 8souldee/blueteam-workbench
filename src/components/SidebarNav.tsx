@@ -10,6 +10,8 @@ import {
   Shield,
   Lock,
   Sparkles,
+  Swords,
+  Wrench,
 } from 'lucide-react';
 
 export type ViewId =
@@ -18,7 +20,9 @@ export type ViewId =
   | 'siem'
   | 'dfir'
   | 'ai'
+  | 'purple'
   | 'triage'
+  | 'utils'
   | 'graph'
   | 'deck'
   | 'arsenal';
@@ -44,7 +48,9 @@ const ITEMS: Array<{
   { id: 'siem', label: 'SIEM Log Console', short: 'SIEM', icon: Database, badge: '27', activeClass: 'active' },
   { id: 'dfir', label: 'DFIR & Malware Lab', short: 'DFIR', icon: Microscope, badge: '6', activeClass: 'active-amber' },
   { section: 'Unified SecOps', id: 'ai', label: 'Sentinel AI Engine', short: 'AI', icon: Sparkles, badge: '3.5', activeClass: 'active' },
+  { id: 'purple', label: 'Purple-Team & 2026', short: 'Purple', icon: Swords, badge: 'OPS', activeClass: 'active-coral' },
   { id: 'triage', label: 'Universal Drop-Box', short: 'Triage', icon: FileSearch, badge: 'NEW', activeClass: 'active-emerald' },
+  { id: 'utils', label: 'Crypto / JWT / Rules', short: 'Utils', icon: Wrench, badge: '7', activeClass: 'active' },
   { id: 'graph', label: 'Exposure Graph', short: 'Graph', icon: Network, activeClass: 'active-crimson' },
   { id: 'deck', label: 'Nmap / Burp / Kali', short: 'Deck', icon: Terminal, badge: 'SIM', activeClass: 'active-coral' },
   { section: 'Arsenal & ETL', id: 'arsenal', label: 'Python & Tool Matrix', short: 'Tools', icon: Code2, badge: '24', activeClass: 'active' },

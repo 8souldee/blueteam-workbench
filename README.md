@@ -21,6 +21,8 @@ An AMOLED true-black, cross-device (laptop, tablet, mobile PWA) cybersecurity wo
 7. **Python Automation & Tool Matrix** — Copyable PyCharm script panel (`backend/parse_logs.py`) + searchable 24-entry tool matrix covering Enterprise Stack, Log Pipelines, DFIR, Legacy RATs, and Kali/Recon.
 8. **Guided "Hunt the Incursion" Mission Tracker** — Collapsible objective drawer verifying 3 core IOCs (C2 domain, malicious PID/process, and persistence key) with hints and closure report export.
 9. **Sentinel AI — Defensive Threat-Hunting Engine** — Integrates your own Gemini API key (`gemini-3.5-flash-lite` default, plus `gemini-helium` & `gemini-4-carbon`, `store: false`) via backend `GEMINI_API_KEY` proxy or session-only browser memory, with instant offline playbook fallback (attack-chain correlation, Sigma/YARA rule generation, containment checklists, obfuscation breakdowns, executive reports). Strictly defensive & authorized.
+10. **Purple-Team Ops, 2026 Breach Lab & AI Security** — Interactive authorized Red/Blue MITRE ATT&CK matrix with detection coverage scoring & RoE export, 2026 threat-archetype playbooks (OAuth token replay, AI prompt injection, supply-chain poisoning, RaaS, Web3 bridges, API BOLA), heuristic LLM prompt-injection tester, and live local host posture scanning (`GET /api/posture`).
+11. **SecOps Power Utilities (7 Real Offline Tools)** — JWT decoder & security auditor, HTTP response header grader (`A–F`), Bitcoin/EVM address & Solidity static security audit, password/key entropy & crack-time lab, IPv4 CIDR/subnet segmentation calculator, CVSS v3.1-style estimator, and Sigma/YARA rule studio.
 
 ## Footprint
 Under **1 MB** built (well below the 300 MB budget) with **zero external API keys required** to run.

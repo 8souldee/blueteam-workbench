@@ -11,6 +11,8 @@ import { UniversalTriageView } from './components/UniversalTriageView';
 import { ExposureGraphView } from './components/ExposureGraphView';
 import { CommandDeckView } from './components/CommandDeckView';
 import { AiEngineView } from './components/AiEngineView';
+import { UtilitiesView } from './components/UtilitiesView';
+import { PurpleBreachView } from './components/PurpleBreachView';
 import { MISSION_OBJECTIVES } from './data/missionConfig';
 
 export function App() {
@@ -87,7 +89,9 @@ export function App() {
           {view === 'siem' && <SiemConsoleView onSendToChef={handleSendToChef} />}
           {view === 'dfir' && <DfirLabView incomingPayload={chefIncoming} />}
           {view === 'ai' && <AiEngineView />}
+          {view === 'purple' && <PurpleBreachView />}
           {view === 'triage' && <UniversalTriageView />}
+          {view === 'utils' && <UtilitiesView />}
           {view === 'graph' && <ExposureGraphView />}
           {view === 'deck' && <CommandDeckView />}
           {view === 'arsenal' && <ArsenalView />}
