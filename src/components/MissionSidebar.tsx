@@ -54,8 +54,8 @@ Recommended Containment: Isolate host, revoke M365 refresh tokens, sinkhole C2 d
         <div className="flex-row">
           <Target size={16} className="text-cyan" />
           <div>
-            <div style={{ fontSize: 13, fontWeight: 700 }}>Hunt the Incursion</div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Guided IR Objective Tracker</div>
+            <div style={{ fontSize: 13, fontWeight: 700 }}>Hunt Quiz · INC-2026-0419</div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Simulated case answer checker</div>
           </div>
         </div>
         <button className="btn btn-icon btn-sm" onClick={onClose} aria-label="Close mission drawer">
@@ -67,7 +67,7 @@ Recommended Containment: Isolate host, revoke M365 refresh tokens, sinkhole C2 d
         <div className="card-elevated" style={{ padding: 12 }}>
           <div className="flex-between" style={{ marginBottom: 6 }}>
             <span style={{ fontSize: 11.5, fontWeight: 700, color: allSolved ? 'var(--emerald)' : 'var(--text-secondary)' }}>
-              {allSolved ? 'Incident Verified & Closed' : 'Investigation Progress'}
+              {allSolved ? 'Incident Verified & Closed' : 'Training Puzzle Progress'}
             </span>
             <span className="mono" style={{ fontSize: 12, fontWeight: 700, color: allSolved ? 'var(--emerald)' : 'var(--cyan)' }}>
               {solvedCount}/{MISSION_OBJECTIVES.length} ({pct}%)
@@ -77,8 +77,8 @@ Recommended Containment: Isolate host, revoke M365 refresh tokens, sinkhole C2 d
             <div className="progress-fill" style={{ width: `${pct}%` }} />
           </div>
           <p style={{ margin: '8px 0 0', fontSize: 11.5, color: 'var(--text-secondary)' }}>
-            Pivot across SIEM logs, Wireshark Packet #7, Ghidra, and CyberChef to uncover all 3 IOCs from{' '}
-            <strong className="mono">FIN-WKS-042</strong>.
+            Not a live URL scanner — decode the clues inside SIEM, Wireshark #7, Ghidra &amp; CyberChef for{' '}
+            <strong className="mono">FIN-WKS-042</strong>. To analyze your own URL/file, use <strong>Universal Drop-Box</strong>.
           </p>
         </div>
 

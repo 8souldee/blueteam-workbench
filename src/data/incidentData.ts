@@ -1,7 +1,7 @@
 /**
  * Incident INC-2026-0419 — "Operation Quiet Ledger"
  * Fictional, RFC-reserved (TEST-NET / .example) training telemetry for a
- * Quasar / DarkComet-style Remote Access Trojan (RAT) intrusion.
+ * Quasar-style .NET Remote Access Trojan (RAT) intrusion.
  */
 
 export interface KillChainStage {
@@ -43,7 +43,7 @@ export const KILL_CHAIN_STAGES: KillChainStage[] = [
     phase: '2. Staging & Execution',
     mitre: 'T1036.005 / T1055',
     timestamp: '08:14:21 UTC',
-    redTitle: 'Masqueraded Quasar/DarkComet Implant Spawned',
+    redTitle: 'Masqueraded Quasar-style Implant Spawned',
     redAction: 'Loader drops update_helper.dll, spawns svch0st_upd.exe (PID 4812) inside AppData\\Roaming\\Microsoft\\Telemetry\\, then deletes the original LNK and DLL to evade disk sweeps.',
     redTooling: 'DarkLedger-RAT (.NET IL) + Process Hollowing',
     redSuccess: 'Implant runs resident with masqueraded svchost name (zero instead of "o").',
@@ -81,7 +81,7 @@ export const KILL_CHAIN_STAGES: KillChainStage[] = [
     redSuccess: 'Interactive remote shell, keylogger, and file exfil channel established.',
     blueStatus: 'BLIND SPOT',
     blueTitle: 'Firewall Blocked 1 Port, Missed 4443 + Raw App Noise',
-    blueReality: 'Perimeter firewall blocked initial outbound TCP/6667 (legacy IRC/DarkComet default), creating a false "Blocked" reassurance while fallback TCP/4443 succeeded. Custom app logger emitted Base64 payloads as messy unstructured text.',
+    blueReality: 'Perimeter firewall blocked initial outbound TCP/6667 (legacy IRC default), creating a false "Blocked" reassurance while fallback TCP/4443 succeeded. Custom app logger emitted Base64 payloads as messy unstructured text.',
     telemetryGap: 'SSL/TLS inspection bypassed for unrecognized telemetry domain; SIEM could not parse raw unstructured app logs until ETL script runs.',
     pivotAction: 'Toggle "Parse Custom Logs" in SIEM, inspect Wireshark Packet #7, and decode the Base64/Hex/XOR C2 string in CyberChef.',
     linkedModule: 'dfir',
