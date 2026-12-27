@@ -94,6 +94,19 @@ class BackendSuiteTests(unittest.TestCase):
         g = grade_headers({"Access-Control-Allow-Origin": "*"})
         self.assertEqual(g["grade"], "F")
 
+    def test_correlate_iocs_clusters_shared_pivots(self):
+        from correlate_iocs import correlate_lines
+
+        clusters = correlate_lines([
+            "alert pid=4812 src=10.14.22.105 dst=198.51.100.42",
+            "beacon pid=4812 host=FIN-WKS-042 dst=198.51.100.42",
+            "info pid=9999 status=ok",
+        ])
+        pivots = {c["pivot"] for c in clusters}
+        self.assertIn("pid:4812", pivots)
+        self.assertIn("ip:198.51.100.42", pivots)
+        self.assertNotIn("pid:9999", pivots)
+
 
 if __name__ == "__main__":
     unittest.main()

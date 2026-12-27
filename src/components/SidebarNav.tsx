@@ -16,6 +16,7 @@ import {
   ClipboardCheck,
   Globe,
   Layers,
+  Eye,
 } from 'lucide-react';
 
 export type ViewId =
@@ -24,6 +25,7 @@ export type ViewId =
   | 'siem'
   | 'dfir'
   | 'hunt'
+  | 'deception'
   | 'ai'
   | 'purple'
   | 'pentest'
@@ -56,6 +58,7 @@ const ITEMS: Array<{
   { id: 'siem', label: 'SIEM Log Console', short: 'SIEM', icon: Database, badge: '27', activeClass: 'active' },
   { id: 'dfir', label: 'DFIR & Malware Lab', short: 'DFIR', icon: Microscope, badge: '6', activeClass: 'active-amber' },
   { id: 'hunt', label: 'Threat Hunt & FIM', short: 'Hunt', icon: SearchCode, badge: '5', activeClass: 'active-emerald' },
+  { id: 'deception', label: 'Deception & Canaries', short: 'Trap', icon: Eye, badge: 'LIVE', activeClass: 'active-crimson' },
   { section: 'Unified SecOps', id: 'ai', label: 'Sentinel AI Engine', short: 'AI', icon: Sparkles, badge: '3.5', activeClass: 'active' },
   { id: 'purple', label: 'Purple-Team & 2026', short: 'Purple', icon: Swords, badge: 'OPS', activeClass: 'active-coral' },
   { id: 'pentest', label: 'Pentest & Reports', short: 'PTES', icon: ClipboardCheck, badge: '17', activeClass: 'active-coral' },

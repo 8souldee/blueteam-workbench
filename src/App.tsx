@@ -17,6 +17,7 @@ import { ThreatHuntView } from './components/ThreatHuntView';
 import { PentestWorkspaceView } from './components/PentestWorkspaceView';
 import { OsintHubView } from './components/OsintHubView';
 import { SupplyChainAsmView } from './components/SupplyChainAsmView';
+import { DeceptionLabView } from './components/DeceptionLabView';
 import { MISSION_OBJECTIVES } from './data/missionConfig';
 
 export function App() {
@@ -93,6 +94,7 @@ export function App() {
           {view === 'siem' && <SiemConsoleView onSendToChef={handleSendToChef} />}
           {view === 'dfir' && <DfirLabView incomingPayload={chefIncoming} />}
           {view === 'hunt' && <ThreatHuntView />}
+          {view === 'deception' && <DeceptionLabView />}
           {view === 'ai' && <AiEngineView />}
           {view === 'purple' && <PurpleBreachView />}
           {view === 'pentest' && <PentestWorkspaceView />}
