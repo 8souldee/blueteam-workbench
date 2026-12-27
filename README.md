@@ -37,6 +37,12 @@ An AMOLED true-black, cross-device (laptop, tablet, mobile PWA) cybersecurity wo
 
 ## Quickstart
 
+### Install on Mobile (Android / iPhone / iPad)
+1. **Recommended (Live Installable PWA):** Open `https://8souldee.github.io/blueteam-workbench/`
+   - **Android (Chrome):** tap `⋮` → **Install app** / **Add to Home screen**
+   - **iPhone / iPad (Safari):** tap **Share** → **Add to Home Screen**
+2. **Offline Single-File Release:** Download `blueteam-workbench-v1.0.0.html` from the **Releases** tab and open it in any browser (zero internet needed).
+
 ### Docker — Slim Default vs. Full ~100 MB Appliance
 ```bash
 # Slim default (http://127.0.0.1:8080)
