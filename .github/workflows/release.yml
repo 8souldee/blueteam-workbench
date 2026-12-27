@@ -24,7 +24,7 @@ jobs:
           cache: "npm"
       - run: npm ci --no-audit --no-fund
       - run: npm run build
-      - name: Prepare single-file release asset
+      - name: Prepare single-file release asset and notes
         run: |
           TAG="${GITHUB_REF_NAME}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -32,14 +32,18 @@ jobs:
           fi
           echo "REL_TAG=${TAG}" >> "$GITHUB_ENV"
           cp dist/index.html "blueteam-workbench-${TAG}.html"
+          cat <<EOF > release-notes.md
+          All-in-one AMOLED cybersecurity workbench (18 UI modules, 9 Python stdlib CLIs, YARA rulepack, SQLite case store, 4-mode Gemini AI suite, slim + full ~100MB Docker setup).
+
+          ### Install on Mobile (Android / iPhone / iPad)
+          1. **Recommended (Live PWA):** Open https://8souldee.github.io/blueteam-workbench/ -> Chrome \`⋮ → Install app\` (Android) or Safari \`Share → Add to Home Screen\` (iOS).
+          2. **Offline Single-File:** Download \`blueteam-workbench-${TAG}.html\` below and open it directly in any browser (zero internet required).
+          EOF
+          sed -i 's/^          //' release-notes.md
       - name: Publish Release with Offline App
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${REL_TAG}" "blueteam-workbench-${REL_TAG}.html" \
             --title "BlueTeam Workbench ${REL_TAG} — Installable PWA & Offline App" \
-            --notes "All-in-one AMOLED cybersecurity workbench (18 UI modules, 9 Python stdlib CLIs, YARA rulepack, SQLite case store, 4-mode Gemini AI suite, slim + full ~100MB Docker setup).
-
-### Install on Mobile (Android / iPhone / iPad)
-1. **Recommended (Live PWA):** Open https://8souldee.github.io/blueteam-workbench/ -> Chrome \`⋮ → Install app\` (Android) or Safari \`Share → Add to Home Screen\` (iOS).
-2. **Offline Single-File:** Download \`blueteam-workbench-${REL_TAG}.html\` below and open it directly in any browser."
+            --notes-file release-notes.md
