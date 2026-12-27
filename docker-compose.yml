@@ -1,0 +1,16 @@
+services:
+  blueteam-workbench:
+    build: .
+    image: blueteam-workbench:latest
+    container_name: blueteam-workbench
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      - BIND_HOST=0.0.0.0
+      # Optional: pass keys via shell/.env (never commit real keys!)
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - HIBP_API_KEY=${HIBP_API_KEY:-}
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

@@ -13,6 +13,8 @@ import {
   Swords,
   Wrench,
   SearchCode,
+  ClipboardCheck,
+  Globe,
 } from 'lucide-react';
 
 export type ViewId =
@@ -23,6 +25,8 @@ export type ViewId =
   | 'hunt'
   | 'ai'
   | 'purple'
+  | 'pentest'
+  | 'osint'
   | 'triage'
   | 'utils'
   | 'graph'
@@ -52,6 +56,8 @@ const ITEMS: Array<{
   { id: 'hunt', label: 'Threat Hunt & FIM', short: 'Hunt', icon: SearchCode, badge: '5', activeClass: 'active-emerald' },
   { section: 'Unified SecOps', id: 'ai', label: 'Sentinel AI Engine', short: 'AI', icon: Sparkles, badge: '3.5', activeClass: 'active' },
   { id: 'purple', label: 'Purple-Team & 2026', short: 'Purple', icon: Swords, badge: 'OPS', activeClass: 'active-coral' },
+  { id: 'pentest', label: 'Pentest & Reports', short: 'PTES', icon: ClipboardCheck, badge: '17', activeClass: 'active-coral' },
+  { id: 'osint', label: 'OSINT & Breach Hub', short: 'OSINT', icon: Globe, badge: '14', activeClass: 'active' },
   { id: 'triage', label: 'Universal Drop-Box', short: 'Triage', icon: FileSearch, badge: 'NEW', activeClass: 'active-emerald' },
   { id: 'utils', label: 'Crypto / JWT / Rules', short: 'Utils', icon: Wrench, badge: '7', activeClass: 'active' },
   { id: 'graph', label: 'Exposure Graph', short: 'Graph', icon: Network, activeClass: 'active-crimson' },

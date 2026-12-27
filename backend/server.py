@@ -158,9 +158,10 @@ class WorkbenchHandler(SimpleHTTPRequestHandler):
 
 
 def main() -> None:
+    host = os.environ.get("BIND_HOST", "127.0.0.1")
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
-    server = ThreadingHTTPServer(("127.0.0.1", port), WorkbenchHandler)
-    print(f"BlueTeam Workbench serving {DIST} on http://127.0.0.1:{port}")
+    server = ThreadingHTTPServer((host, port), WorkbenchHandler)
+    print(f"BlueTeam Workbench serving {DIST} on http://{host}:{port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

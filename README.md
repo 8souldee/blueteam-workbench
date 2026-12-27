@@ -24,11 +24,20 @@ An AMOLED true-black, cross-device (laptop, tablet, mobile PWA) cybersecurity wo
 10. **Purple-Team Ops, 2026 Breach Lab & AI Security** — Interactive authorized Red/Blue MITRE ATT&CK matrix with detection coverage scoring & RoE export, 2026 threat-archetype playbooks (OAuth token replay, AI prompt injection, supply-chain poisoning, RaaS, Web3 bridges, API BOLA), heuristic LLM prompt-injection tester, and live local host posture scanning (`GET /api/posture`).
 11. **SecOps Power Utilities (7 Real Offline Tools)** — JWT decoder & security auditor, HTTP response header grader (`A–F`), Bitcoin/EVM address & Solidity static security audit, password/key entropy & crack-time lab, IPv4 CIDR/subnet segmentation calculator, CVSS v3.1-style estimator, and Sigma/YARA rule studio.
 12. **Threat Hunt, Email Forensics & FIM Suite** — Bulk SSH/Nginx/app log anomaly hunter, raw `.eml` header spoofing & SPF/DKIM/DMARC analyzer, SHA-256 config drift/tamper diffing, IOC defang/refang + live regex tester, and downloadable forensic case bundle (`.md`).
+13. **Authorized Pentest & Reporting Workspace** — Interactive PTES + OWASP WSTG/API checklist (`TODO`/`PASS`/`FINDING`/`N/A`), Scope Allowlist Manager, and Finding & Retest report builder exporting Markdown reports.
+14. **Major OSINT & Breach-Metadata Hub** — 14 legal OSINT platform launchers (`crt.sh`, `ICANN RDAP`, `Shodan`, `Censys`, `URLScan`, `VirusTotal`, `AbuseIPDB`, `ThreatFox`, `HIBP`, `CISA KEV`, `NVD/OSV`) + `backend/osint_passive.py` (uses official breach metadata APIs only — zero dark-web or stolen dump scraping).
 
 ## Footprint
 Under **1 MB** built (well below the 300 MB budget) with **zero external API keys required** to run.
 
 ## Quickstart
+
+### Docker (Recommended Cross-Platform)
+```bash
+docker compose up --build -d
+# Opens on http://127.0.0.1:8080 (non-root Alpine runtime, read-only rootfs)
+# Optional keys via env/.env: GEMINI_API_KEY, HIBP_API_KEY
+```
 
 ### Frontend (React + Vite + Single-File PWA)
 ```bash
@@ -42,6 +51,10 @@ npm run build    # outputs self-contained dist/index.html
 python3 backend/parse_logs.py
 python3 backend/triage_file.py backend/sample_data/custom_app_logs.txt
 python3 backend/audit_posture.py
+python3 backend/osint_passive.py dns example.com
+python3 backend/osint_passive.py ct example.com
+python3 backend/osint_passive.py rdap example.com
+python3 backend/osint_passive.py hibp-meta security@example.com  # requires HIBP_API_KEY
 python3 backend/fim_diff.py snapshot backend/sample_data /tmp/baseline.json
 python3 backend/fim_diff.py verify backend/sample_data /tmp/baseline.json
 python3 -m unittest backend/tests/test_backend.py

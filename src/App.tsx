@@ -14,6 +14,8 @@ import { AiEngineView } from './components/AiEngineView';
 import { UtilitiesView } from './components/UtilitiesView';
 import { PurpleBreachView } from './components/PurpleBreachView';
 import { ThreatHuntView } from './components/ThreatHuntView';
+import { PentestWorkspaceView } from './components/PentestWorkspaceView';
+import { OsintHubView } from './components/OsintHubView';
 import { MISSION_OBJECTIVES } from './data/missionConfig';
 
 export function App() {
@@ -92,6 +94,8 @@ export function App() {
           {view === 'hunt' && <ThreatHuntView />}
           {view === 'ai' && <AiEngineView />}
           {view === 'purple' && <PurpleBreachView />}
+          {view === 'pentest' && <PentestWorkspaceView />}
+          {view === 'osint' && <OsintHubView />}
           {view === 'triage' && <UniversalTriageView />}
           {view === 'utils' && <UtilitiesView />}
           {view === 'graph' && <ExposureGraphView />}

@@ -67,6 +67,20 @@ class BackendSuiteTests(unittest.TestCase):
         self.assertEqual(res["removed"], ["old.conf"])
         self.assertEqual(res["modified"], ["sshd_config"])
 
+    def test_osint_passive_helpers(self):
+        import os
+        from osint_passive import lookup_hibp_metadata, normalize_domain
+
+        self.assertEqual(normalize_domain("HTTPS://Sub.Example.com:443/login"), "sub.example.com")
+        old = os.environ.pop("HIBP_API_KEY", None)
+        try:
+            meta = lookup_hibp_metadata("security@corp.example")
+            self.assertFalse(meta.get("configured", True))
+            self.assertIn("metadata", meta.get("note", "").lower())
+        finally:
+            if old is not None:
+                os.environ["HIBP_API_KEY"] = old
+
 
 if __name__ == "__main__":
     unittest.main()
