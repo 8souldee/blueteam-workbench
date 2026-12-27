@@ -1,16 +1,35 @@
 services:
+  # Slim default (~25-40 MB): AMOLED PWA + stdlib Python API & CLIs
   blueteam-workbench:
     build: .
-    image: blueteam-workbench:latest
+    image: blueteam-workbench:slim
     container_name: blueteam-workbench
     ports:
       - "127.0.0.1:8080:8080"
     environment:
       - BIND_HOST=0.0.0.0
-      # Optional: pass keys via shell/.env (never commit real keys!)
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - HIBP_API_KEY=${HIBP_API_KEY:-}
     read_only: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Full defensive appliance (~100-130 MB): adds real nmap, tcpdump, yara, dig, whois, openssl, sqlite, jq, bash
+  # Start with: docker compose --profile full up --build -d blueteam-full
+  blueteam-full:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: Dockerfile.full
+    image: blueteam-workbench:full
+    container_name: blueteam-workbench-full
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      - BIND_HOST=0.0.0.0
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - HIBP_API_KEY=${HIBP_API_KEY:-}
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped

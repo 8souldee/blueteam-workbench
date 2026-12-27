@@ -19,6 +19,7 @@ import { OsintHubView } from './components/OsintHubView';
 import { SupplyChainAsmView } from './components/SupplyChainAsmView';
 import { DeceptionLabView } from './components/DeceptionLabView';
 import { WarRoomView } from './components/WarRoomView';
+import { LiveBrainView } from './components/LiveBrainView';
 import { CommandPalette } from './components/CommandPalette';
 import { MISSION_OBJECTIVES } from './data/missionConfig';
 
@@ -50,6 +51,7 @@ export function App() {
     typeof window !== 'undefined' ? loadMissionState().values : {}
   );
   const [chefIncoming, setChefIncoming] = useState<{ value: string; hint?: string; nonce: number } | null>(null);
+  const [aiIncoming, setAiIncoming] = useState<{ text: string; nonce: number } | null>(null);
 
   const solvedCount = MISSION_OBJECTIVES.filter((m) => solved[m.id]).length;
   const incidentResolved = solvedCount === MISSION_OBJECTIVES.length;
@@ -82,6 +84,11 @@ export function App() {
   const handleSendToChef = (payload: string, hint?: string) => {
     setChefIncoming({ value: payload, hint, nonce: Date.now() });
     setView('dfir');
+  };
+
+  const handleSendToAi = (text: string) => {
+    setAiIncoming({ text, nonce: Date.now() });
+    setView('ai');
   };
 
   const handleSubmitObjective = (id: string) => {
@@ -135,13 +142,14 @@ export function App() {
               onOpenMission={() => setMissionOpen(true)}
             />
           )}
+          {view === 'brain' && <LiveBrainView onSendToAi={handleSendToAi} />}
           {view === 'killchain' && <KillChainView onNavigate={setView} />}
           {view === 'siem' && <SiemConsoleView onSendToChef={handleSendToChef} />}
           {view === 'dfir' && <DfirLabView incomingPayload={chefIncoming} />}
           {view === 'hunt' && <ThreatHuntView />}
           {view === 'deception' && <DeceptionLabView />}
           {view === 'warroom' && <WarRoomView />}
-          {view === 'ai' && <AiEngineView />}
+          {view === 'ai' && <AiEngineView incomingPrompt={aiIncoming} />}
           {view === 'purple' && <PurpleBreachView />}
           {view === 'pentest' && <PentestWorkspaceView />}
           {view === 'osint' && <OsintHubView />}

@@ -119,6 +119,20 @@ class BackendSuiteTests(unittest.TestCase):
             self.assertTrue((case_dir / "regulatory_notice_template.md").exists())
             self.assertTrue((case_dir / "evidence").is_dir())
 
+    def test_case_store_and_specialist_modes(self):
+        import tempfile
+        from case_store import add_case, list_cases
+        from server import SPECIALIST_PROMPTS
+
+        self.assertTrue({"automation", "osint", "reasoning", "rules"}.issubset(SPECIALIST_PROMPTS.keys()))
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "test.sqlite3"
+            created = add_case("INC-999", "Test Rat Case", "CRITICAL", ["198.51.100.42"], "note", db_path=db)
+            self.assertEqual(created["severity"], "CRITICAL")
+            rows = list_cases(db_path=db)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["iocs"], ["198.51.100.42"])
+
 
 if __name__ == "__main__":
     unittest.main()

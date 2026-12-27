@@ -21,6 +21,7 @@ interface CommandPaletteProps {
 
 const VIEW_ENTRIES: Array<{ id: ViewId; label: string; hint: string }> = [
   { id: 'overview', label: 'Command Overview', hint: 'KPIs, posture score, gap table' },
+  { id: 'brain', label: 'Live Brain & Replay', hint: 'Time-travel scrubber, Blind-Spot Simulator, custom file IOC ingest' },
   { id: 'killchain', label: 'Red vs. Blue Kill-Chain', hint: 'Split-view attack path vs blind spots' },
   { id: 'siem', label: 'SIEM Log Console', hint: '27 events, 5 feeds, Python ETL JSON' },
   { id: 'dfir', label: 'DFIR & Malware Lab', hint: 'CyberChef, Wireshark, FTK, VT, ANY.RUN, Ghidra' },

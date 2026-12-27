@@ -24,6 +24,7 @@ DIST = ROOT / "dist"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from audit_posture import run_posture_audit  # noqa: E402
+from case_store import add_case, list_cases  # noqa: E402
 from parse_logs import parse_text  # noqa: E402
 from triage_file import triage_bytes  # noqa: E402
 
@@ -37,6 +38,13 @@ DEFENSIVE_SYSTEM_PROMPT = (
     "hardening, and education. Refuse requests to create malware, weaponize exploits, automate unauthorized attacks, "
     "or bypass security/safety controls."
 )
+
+SPECIALIST_PROMPTS = {
+    "automation": DEFENSIVE_SYSTEM_PROMPT + " Focus on fast multi-step defensive automation tasks with clear owners and verification commands.",
+    "osint": DEFENSIVE_SYSTEM_PROMPT + " Focus strictly on authorized passive OSINT analysis (DNS, CT logs, RDAP, ASN, official breach metadata) and defensive hardening. Refuse illegal dark-web or stolen-dump scraping.",
+    "reasoning": DEFENSIVE_SYSTEM_PROMPT + " Act as a Deep Reasoning (Resonance) architect: correlate subtle multi-source signals, expose hidden blind spots, and rank highest-leverage architectural fixes.",
+    "rules": DEFENSIVE_SYSTEM_PROMPT + " Output syntactically clean Sigma YAML, YARA rules, Suricata rules, or Linux auditd tripwires with false-positive notes.",
+}
 
 
 def extract_interaction_text(payload: dict) -> str:
@@ -57,12 +65,13 @@ def extract_interaction_text(payload: dict) -> str:
     return "\n\n".join(chunks).strip()
 
 
-def call_gemini_interactions(api_key: str, model: str, prompt: str, context: str = "") -> dict:
+def call_gemini_interactions(api_key: str, model: str, prompt: str, context: str = "", mode: str = "automation") -> dict:
     chosen = model if model in ALLOWED_MODELS else "gemini-3.5-flash-lite"
+    sys_prompt = SPECIALIST_PROMPTS.get(mode, DEFENSIVE_SYSTEM_PROMPT)
     combined = f"=== WORKBENCH TELEMETRY CONTEXT ===\n{context[:18000]}\n\n=== ANALYST REQUEST ===\n{prompt[:6000]}" if context else prompt[:6000]
     body = json.dumps({
         "model": chosen,
-        "system_instruction": DEFENSIVE_SYSTEM_PROMPT,
+        "system_instruction": sys_prompt,
         "input": combined,
         "store": False,
     }).encode("utf-8")
@@ -80,7 +89,7 @@ def call_gemini_interactions(api_key: str, model: str, prompt: str, context: str
         with urllib.request.urlopen(req, timeout=45) as resp:
             parsed = json.loads(resp.read().decode("utf-8"))
             text = extract_interaction_text(parsed)
-            return {"ok": True, "model": chosen, "text": text or "(Empty model response)"}
+            return {"ok": True, "model": chosen, "mode": mode, "text": text or "(Empty model response)"}
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="ignore")[:300]
         return {"ok": False, "status": exc.code, "error": f"Gemini API HTTP {exc.code}: {detail}"}
@@ -110,7 +119,11 @@ class WorkbenchHandler(SimpleHTTPRequestHandler):
                 "configured": bool(os.environ.get("GEMINI_API_KEY")),
                 "default_model": "gemini-3.5-flash-lite",
                 "models": sorted(ALLOWED_MODELS),
+                "modes": sorted(SPECIALIST_PROMPTS.keys()),
             })
+            return
+        if self.path == "/api/cases":
+            self._send_json(200, {"cases": list_cases()})
             return
         if self.path == "/api/posture":
             self._send_json(200, run_posture_audit())
@@ -137,6 +150,20 @@ class WorkbenchHandler(SimpleHTTPRequestHandler):
             content = str(data.get("content", "")).encode("utf-8", errors="replace")
             self._send_json(200, triage_bytes(name, content))
             return
+        if self.path == "/api/cases":
+            title = str(data.get("title", "")).strip()
+            if not title:
+                self._send_json(400, {"error": "Case title is required."})
+                return
+            created = add_case(
+                incident_id=str(data.get("incident_id", "INC-LOCAL")),
+                title=title,
+                severity=str(data.get("severity", "MEDIUM")),
+                iocs=list(data.get("iocs", [])) if isinstance(data.get("iocs"), list) else [],
+                notes=str(data.get("notes", "")),
+            )
+            self._send_json(201, created)
+            return
         if self.path == "/api/ai":
             api_key = os.environ.get("GEMINI_API_KEY", "").strip()
             if not api_key:
@@ -151,6 +178,7 @@ class WorkbenchHandler(SimpleHTTPRequestHandler):
                 model=str(data.get("model", "gemini-3.5-flash-lite")),
                 prompt=prompt,
                 context=str(data.get("context", "")),
+                mode=str(data.get("mode", "automation")),
             )
             self._send_json(200 if res.get("ok") else res.get("status", 502), res)
             return

@@ -18,10 +18,12 @@ import {
   Layers,
   Eye,
   Flame,
+  Brain,
 } from 'lucide-react';
 
 export type ViewId =
   | 'overview'
+  | 'brain'
   | 'killchain'
   | 'siem'
   | 'dfir'
@@ -56,6 +58,7 @@ const ITEMS: Array<{
   activeClass?: string;
 }> = [
   { section: 'Incident Lab', id: 'overview', label: 'Command Overview', short: 'Home', icon: Activity, activeClass: 'active' },
+  { id: 'brain', label: 'Live Brain & Replay', short: 'Brain', icon: Brain, badge: '1-OF-1', activeClass: 'active' },
   { id: 'killchain', label: 'Red vs. Blue Chain', short: 'Chain', icon: GitCompare, badge: '5', activeClass: 'active-crimson' },
   { id: 'siem', label: 'SIEM Log Console', short: 'SIEM', icon: Database, badge: '27', activeClass: 'active' },
   { id: 'dfir', label: 'DFIR & Malware Lab', short: 'DFIR', icon: Microscope, badge: '6', activeClass: 'active-amber' },

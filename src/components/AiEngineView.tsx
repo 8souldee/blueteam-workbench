@@ -1,6 +1,22 @@
 import { useEffect, useState } from 'react';
-import { Sparkles, Send, Copy, Check, ShieldCheck, KeyRound, Cpu, Trash2, AlertTriangle } from 'lucide-react';
+import {
+  Sparkles,
+  Send,
+  Copy,
+  Check,
+  ShieldCheck,
+  KeyRound,
+  Cpu,
+  Trash2,
+  AlertTriangle,
+  Workflow,
+  Globe,
+  Brain,
+  FileCode2,
+} from 'lucide-react';
 import { GHIDRA_DECOMPILED, KILL_CHAIN_STAGES, PCAP_PACKETS, SIEM_LOGS } from '../data/incidentData';
+
+export type AiSpecialistMode = 'automation' | 'osint' | 'reasoning' | 'rules';
 
 interface ChatMsg {
   role: 'user' | 'assistant';
@@ -8,17 +24,49 @@ interface ChatMsg {
   text: string;
 }
 
-const DEFENSIVE_SYSTEM_PROMPT =
-  'You are Sentinel AI, a relentless senior Defensive SOC, DFIR, Threat-Hunting, and Security Architecture analyst ' +
-  'inside BlueTeam Workbench. Be deeply analytical, direct, and structured — cite exact PIDs, ports, IPs, hashes, ' +
-  'timestamps, MITRE ATT&CK IDs, and CIS/OWASP/NIST controls. Produce ready-to-use Sigma/YARA rules, containment ' +
-  'checklists, and root-cause timelines. Strictly remain defensive and authorized: refuse requests to create malware, ' +
-  'automate attacks, weaponize exploits, or bypass security/safety controls.';
+const SPECIALIST_MODES: Record<
+  AiSpecialistMode,
+  { label: string; defaultModel: string; desc: string; instruction: string; icon: typeof Sparkles }
+> = {
+  automation: {
+    label: 'Gemini 3.5 Automation',
+    defaultModel: 'gemini-3.5-flash-lite',
+    desc: 'Fast multi-step SOC triage, task chaining & incident workflows',
+    icon: Workflow,
+    instruction:
+      'You are Sentinel Automation, a fast, precise defensive SOC automation engine inside BlueTeam Workbench. Break requests into crisp actionable steps with owners, commands, and concrete verification checks. Strictly remain legal and defensive; refuse unauthorized attacks, malware creation, or guardrail bypasses.',
+  },
+  osint: {
+    label: 'OSINT Analyst',
+    defaultModel: 'gemini-helium',
+    desc: 'Passive OSINT synthesis (CT logs, DNS, RDAP, ASN, breach metadata)',
+    icon: Globe,
+    instruction:
+      'You are Sentinel OSINT, a defensive threat-intelligence and passive Attack Surface Management analyst. Synthesize authorized public OSINT signals (DNS, crt.sh CT logs, RDAP, ASN, Shodan/Censys banners, official breach metadata) into risk scores, attribution caveats, and defensive remediation. Refuse illegal dark-web/stolen-dump scraping or unauthorized targeting.',
+  },
+  reasoning: {
+    label: 'Deep Reasoning (Resonance)',
+    defaultModel: 'gemini-4-carbon',
+    desc: 'Multi-signal root-cause correlation, architecture & threat modeling',
+    icon: Brain,
+    instruction:
+      'You are Sentinel Deep Reasoning (Resonance Mode), a principal security architect and DFIR strategist. Connect subtle signals across network, endpoint, memory, cloud, and supply chain; surface hidden assumptions, blind spots, and highest-leverage architectural fixes with MITRE ATT&CK and CIS/NIST mappings. Strictly defensive and authorized.',
+  },
+  rules: {
+    label: 'Sigma / YARA Engineer',
+    defaultModel: 'gemini-3.5-flash-lite',
+    desc: 'Draft clean, low-noise Sigma, YARA, Suricata & auditd rules',
+    icon: FileCode2,
+    instruction:
+      'You are Sentinel Detection Engineer. Output clean, syntactically valid Sigma YAML, YARA rules, Suricata rules, or Linux auditd tripwires with false-positive notes and tuning tips. Strictly defensive.',
+  },
+};
 
 const MODELS = [
-  { id: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite (Fast / Free Tier)' },
-  { id: 'gemini-helium', label: 'gemini-helium (Default General)' },
-  { id: 'gemini-4-carbon', label: 'gemini-4-carbon (Deep Security Audit)' },
+  { id: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite (Fast Automation / Free Tier)' },
+  { id: 'gemini-helium', label: 'gemini-helium (General & OSINT)' },
+  { id: 'gemini-4-carbon', label: 'gemini-4-carbon (Deep Reasoning / Audit)' },
+  { id: 'gemini-4-neon', label: 'gemini-4-neon (Frontier Fast)' },
 ];
 
 const CONTEXT_BUNDLES = {
@@ -49,118 +97,77 @@ const CONTEXT_BUNDLES = {
   },
 };
 
-const PLAYBOOKS: Array<{ id: string; title: string; prompt: string }> = [
+const PLAYBOOKS: Array<{ id: string; title: string; mode: AiSpecialistMode; prompt: string }> = [
   {
     id: 'correlate',
     title: 'Correlate Full Attack Chain',
+    mode: 'reasoning',
     prompt: 'Correlate the telemetry into a minute-by-minute root-cause timeline connecting delivery, PID 4812, persistence, C2, and cloud token replay.',
+  },
+  {
+    id: 'osint_brief',
+    title: 'OSINT Exposure Brief',
+    mode: 'osint',
+    prompt: 'Assess the external exposure indicators (sync-edge.cobalt-relay.example, 198.51.100.42:4443, 203.0.113.77:8443) and propose passive OSINT checks and defensive DNS/egress controls.',
   },
   {
     id: 'sigma_yara',
     title: 'Generate Sigma & YARA Rules',
+    mode: 'rules',
     prompt: 'Write one production-quality Sigma rule and one YARA rule to detect svch0st_upd.exe, WinTelemetrySync, Global\\QL_RAT_2026_MUTEX, and the XOR 0x5A C2 beacon.',
   },
   {
     id: 'contain',
-    title: 'Containment & Hardening Plan',
-    prompt: 'Give a prioritized P1/P2 containment and eradication checklist for FIN-WKS-042, DC-01, and M365, mapped to CIS/NIST controls.',
-  },
-  {
-    id: 'decode_explain',
-    title: 'Explain Obfuscation & C2',
-    prompt: 'Break down the exact obfuscation techniques used in the PowerShell cradle, custom app logs, and Ghidra XOR 0x5A byte array, and how to catch them automatically.',
-  },
-  {
-    id: 'exec_brief',
-    title: 'Executive Incident Report',
-    prompt: 'Draft a crisp executive incident brief covering impact, containment status, root cause, blind spots discovered, and top 3 investments to close the gaps.',
+    title: 'Containment Automation Plan',
+    mode: 'automation',
+    prompt: 'Give a prioritized P1/P2 automated containment and eradication checklist for FIN-WKS-042, DC-01, and M365, mapped to CIS/NIST controls.',
   },
 ];
 
-function offlineAnalystReply(prompt: string): string {
-  const p = prompt.toLowerCase();
-  if (p.includes('sigma') || p.includes('yara')) {
-    return `[OFFLINE ANALYST ENGINE — Connect Gemini API key for custom live generation]
+const PIPELINE_STEPS = [
+  { label: '1. Correlate Signals', mode: 'reasoning' as AiSpecialistMode, prompt: 'Summarize the top 3 correlated IOC pivots and blind spots in 4 concise bullets.' },
+  { label: '2. Passive OSINT Assessment', mode: 'osint' as AiSpecialistMode, prompt: 'Outline passive OSINT checks and risk caveats for the C2 domain and TEST-NET relay IPs.' },
+  { label: '3. Draft Detection Rules', mode: 'rules' as AiSpecialistMode, prompt: 'Output a compact YARA rule and Sigma rule covering svch0st_upd.exe and WinTelemetrySync.' },
+  { label: '4. Build Containment Brief', mode: 'automation' as AiSpecialistMode, prompt: 'Output an ordered P1 containment checklist for SOC Lead, IAM, and NetOps.' },
+];
 
-### YARA Rule: DarkLedger_QuasarRAT_2026
+function offlineAnalystReply(prompt: string, mode: AiSpecialistMode): string {
+  const p = prompt.toLowerCase();
+  if (mode === 'rules' || p.includes('sigma') || p.includes('yara')) {
+    return `[OFFLINE ${mode.toUpperCase()} ENGINE]
 \`\`\`yara
 rule DarkLedger_QuasarRAT_2026 {
   meta:
-    author = "BlueTeam Workbench"
-    description = "Detects Quasar-style RAT artifacts from INC-2026-0419"
     severity = "critical"
   strings:
     $mutex  = "Global\\\\QL_RAT_2026_MUTEX" ascii wide
     $runkey = "WinTelemetrySync" ascii wide
-    $name   = "svch0st_upd.exe" ascii wide nocase
     $xor_c2 = { 29 23 34 39 77 3F 3E 3D 3F 74 39 35 38 3B 36 2E }
   condition:
     uint16(0) == 0x5A4D and (2 of them)
 }
 \`\`\`
-
-### Sigma Rule: Masqueraded AppData Run-Key Persistence
-\`\`\`yaml
-title: Suspicious Telemetry Run Key from User AppData
-status: experimental
-logsource:
-  product: windows
-  category: registry_set
-detection:
-  selection:
-    TargetObject|contains: '\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\'
-    Details|contains|all:
-      - '\\AppData\\Roaming\\'
-      - 'svch0st'
-  condition: selection
-level: critical
-tags: [attack.persistence, attack.t1547.001, attack.t1036.005]
-\`\`\``;
+Sigma: Alert on \`Image|endswith: '\\svch0st_upd.exe'\` or \`TargetObject|contains: 'WinTelemetrySync'\`.`;
   }
-  if (p.includes('contain') || p.includes('hardening')) {
-    return `[OFFLINE ANALYST ENGINE]
-
-### P1 — Immediate Containment (0–15 min)
-1. **Quarantine Endpoint:** Isolate \`FIN-WKS-042\` (\`10.14.22.105\`) via EDR network isolation (do NOT power off before capturing volatile RAM).
-2. **Block C2 & Staging Egress:** Sinkhole \`sync-edge.cobalt-relay.example\` and block \`198.51.100.42:4443\` + \`203.0.113.77:8443\` on \`FW-EDGE-01\`.
-3. **Revoke Cloud Sessions:** Invalidate all M365/GitHub refresh tokens & rotate credentials for \`m.patel\`.
-4. **Eradicate Persistence:** Remove \`HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\WinTelemetrySync\` and scheduled task \`\\Microsoft\\Windows\\EdgeSync\\TelemetryTask\`.
-
-### P2 — Structural Gap Closure (CIS / NIST)
-- Enable **PowerShell Script Block Logging (EID 4104)** & Constrained Language Mode (\`CIS 8.5\`).
-- Deploy **NXLog + \`backend/parse_logs.py\`** ETL to eliminate blind spots in raw custom app logs.
-- Switch M365 audit pulls from 14-min polling to streaming webhooks (\`NIST DE.CM-1\`).
-- Enforce **SMBv3 & LDAP signing** on \`DC-01\` (\`10.14.22.14\`).`;
+  if (mode === 'osint' || p.includes('osint')) {
+    return `[OFFLINE OSINT ENGINE]
+- **Domain:** \`sync-edge.cobalt-relay.example\` (4-day-old dynamic DNS pattern, TTL=30s)
+- **Relay IP:** \`198.51.100.42:4443\` (self-signed TLS, legacy port 6667 fallback blocked)
+- **Staging IP:** \`203.0.113.77:8443\` (\`/stage.ps1\` fetched with PowerShell UA)
+- **Legal Checks:** Run \`backend/osint_passive.py ct\`, \`rdap\`, \`dns\`, and official \`hibp-meta\` (with \`HIBP_API_KEY\`).
+- **Defense:** Sinkhole domain, block egress TCP/4443, alert on young TLS certs.`;
   }
-  if (p.includes('obfuscat') || p.includes('xor') || p.includes('decode')) {
-    return `[OFFLINE ANALYST ENGINE]
-
-### De-Obfuscation Breakdown
-1. **PowerShell UTF-16LE Base64 (\`SYS-202\`):** Hidden download cradle fetches \`https://203.0.113.77:8443/stage.ps1\` straight into memory.
-2. **Custom App Log Base64 (\`APP-302\` / \`APP-303\`):** Plain Base64 wraps \`sync-edge.cobalt-relay.example\` and \`/api/v2/beacon\` inside noisy non-standard text so keyword SIEM rules miss it.
-3. **Ghidra Single-Byte XOR (\`0x5A\`):** \`enc_c2_host[30]\` masks every byte with \`0x5A\` to evade static AV string scans while decoding in RAM at runtime.
-
-**Detection Fix:** Add automated Base64/entropy extraction inside \`backend/parse_logs.py\`, monitor PowerShell \`-Enc\` flags, and alert on outbound TLS SNIs with young domains + JA3 anomalies.`;
+  if (mode === 'automation' || p.includes('contain') || p.includes('p1')) {
+    return `[OFFLINE AUTOMATION ENGINE]
+1. **SOC Lead:** Preserve RAM dump of \`FIN-WKS-042\`, isolate endpoint via EDR.
+2. **NetOps:** Sinkhole \`sync-edge.cobalt-relay.example\` & block \`198.51.100.42:4443\` + \`203.0.113.77:8443\`.
+3. **IAM/Cloud:** Revoke \`m.patel\` M365 & GitHub tokens; rotate secrets; enable streaming audit webhooks.
+4. **Endpoint:** Remove \`HKCU\\...\\Run\\WinTelemetrySync\`, deploy YARA rule, enable PS 4104 logging.`;
   }
-  if (p.includes('executive') || p.includes('report')) {
-    return `[OFFLINE ANALYST ENGINE]
-
-### Executive Brief — INC-2026-0419 (Operation Quiet Ledger)
-- **Impact:** One finance workstation (\`FIN-WKS-042\`) compromised via phishing LNK; 42 SharePoint finance files downloaded using a replayed OAuth token before containment. Lateral SMB probe to \`DC-01\` was detected.
-- **Root Cause:** Unblocked non-standard egress (\`TCP/4443\`), disabled PowerShell 4104 logging, unparsed custom app telemetry, and 14-minute cloud audit lag.
-- **Status:** IOCs identified (\`svch0st_upd.exe\` PID \`4812\`, \`sync-edge.cobalt-relay.example\`, \`WinTelemetrySync\`). Ready for containment sign-off.
-- **Top 3 Investments:** (1) Streaming cloud audit ingestion, (2) Egress port allowlisting + TLS JA3 monitoring, (3) Automated ASR + PowerShell 4104 enforcement.`;
-  }
-  return `[OFFLINE ANALYST ENGINE — Connect your free Gemini 3.5 API key above for open-ended reasoning]
-
-### Correlated Attack Timeline (INC-2026-0419)
-- **08:12:04 UTC** — \`Q3_Invoice_Reconcile.pdf.lnk\` spawns hidden PowerShell (\`PID 3904\`) pulling \`stage.ps1\` from \`203.0.113.77:8443\`.
-- **08:14:21 UTC** — Unsigned Quasar/DarkLedger implant \`svch0st_upd.exe\` (**PID 4812**) executes from AppData Roaming; original dropper deleted.
-- **08:16:02 UTC** — Persistence installed: \`HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\WinTelemetrySync\` + scheduled task \`TelemetryTask\`.
-- **08:18:12–08:18:45 UTC** — \`FW-EDGE-01\` blocks legacy \`TCP/6667\` (false comfort!) while **TCP/4443** beacon connects to \`sync-edge.cobalt-relay.example\` (\`198.51.100.42\`).
-- **08:23:11–08:23:44 UTC** — LSASS read (\`Sysmon EID-10\`), OAuth refresh token replay, 42 SharePoint finance files pulled (masked **14 minutes** by cloud API lag), and SMB/445 probe to \`DC-01\`.
-
-**Next Step:** Configure \`GEMINI_API_KEY\` on the backend (or paste a session-only key into the password field) to run live \`gemini-3.5-flash-lite\` reasoning across any telemetry you select.`;
+  return `[OFFLINE DEEP REASONING / RESONANCE ENGINE]
+- **Root-Cause Chain:** Phish LNK → Hidden PowerShell (\`PID 3904\`) → Masqueraded \`svch0st_upd.exe\` (**PID 4812**) → Run-key persistence → Reverse TCP/4443 beacon → LSASS read + 14-min blind-spot OAuth replay → SMB/445 probe on \`DC-01\`.
+- **Why Automation Missed It:** Firewall blocked legacy TCP/6667 (false comfort), PS 4104 was off, raw app logs weren't ETL-parsed, and cloud polling lagged 14 min.
+- **Highest-Leverage Fixes:** Enable PS 4104 + Egress TCP/4443 proxy + streaming cloud audit webhooks.`;
 }
 
 function extractRestText(data: Record<string, unknown>): string {
@@ -181,8 +188,13 @@ function extractRestText(data: Record<string, unknown>): string {
   return chunks.join('\n\n').trim();
 }
 
-export function AiEngineView() {
-  const [model, setModel] = useState(MODELS[0].id);
+interface AiEngineViewProps {
+  incomingPrompt?: { text: string; nonce: number } | null;
+}
+
+export function AiEngineView({ incomingPrompt }: AiEngineViewProps) {
+  const [mode, setMode] = useState<AiSpecialistMode>('automation');
+  const [model, setModel] = useState('gemini-3.5-flash-lite');
   const [serverKeyConfigured, setServerKeyConfigured] = useState(false);
   const [sessionKey, setSessionKey] = useState('');
   const [selectedCtx, setSelectedCtx] = useState<Record<string, boolean>>({
@@ -193,13 +205,14 @@ export function AiEngineView() {
   });
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [pipelineStep, setPipelineStep] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMsg[]>([
     {
       role: 'assistant',
-      source: 'Sentinel AI · Ready',
-      text: 'I am **Sentinel AI** — your defensive SOC, DFIR, and Threat-Hunting engine inside BlueTeam Workbench.\n\nSelect telemetry context chips below, launch any **Playbook Action**, or ask me to correlate IOCs, write Sigma/YARA rules, inspect decompiled logic, or prioritize security gaps. Runs with your own free **Gemini 3.5 (`gemini-3.5-flash-lite`)** API key (via backend `GEMINI_API_KEY` or session-only memory) — or instant **Offline Analyst Engine** mode with zero keys.',
+      source: 'Sentinel AI Suite · Ready',
+      text: 'Choose a specialist mode (**Gemini 3.5 Automation**, **OSINT Analyst**, **Deep Reasoning / Resonance**, or **Sigma/YARA Engineer**), launch a single playbook, or run the **4-Step Auto-Triage Pipeline**.\n\nUses your backend `GEMINI_API_KEY` or optional session-only RAM key (`store: false`) — falls back cleanly to offline engines with zero key.',
     },
   ]);
 
@@ -212,83 +225,108 @@ export function AiEngineView() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (incomingPrompt?.text) {
+      setInput(incomingPrompt.text);
+      setMode('reasoning');
+      setModel('gemini-4-carbon');
+    }
+  }, [incomingPrompt]);
+
   const buildContext = () =>
     (Object.keys(CONTEXT_BUNDLES) as Array<keyof typeof CONTEXT_BUNDLES>)
       .filter((k) => selectedCtx[k])
       .map((k) => `--- ${CONTEXT_BUNDLES[k].label} ---\n${CONTEXT_BUNDLES[k].build()}`)
       .join('\n\n');
 
-  const sendPrompt = async (promptRaw: string) => {
+  const callModelOnce = async (
+    prompt: string,
+    activeMode: AiSpecialistMode,
+    activeModel: string
+  ): Promise<{ source: string; text: string }> => {
+    const context = buildContext();
+    const spec = SPECIALIST_MODES[activeMode];
+
+    if (serverKeyConfigured) {
+      const res = await fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: activeModel, mode: activeMode, prompt, context }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || `Backend HTTP ${res.status}`);
+      return { source: `Live · ${spec.label} (${data.model})`, text: data.text };
+    }
+
+    const key = sessionKey.trim();
+    if (key) {
+      const combined = context
+        ? `=== WORKBENCH TELEMETRY CONTEXT ===\n${context.slice(0, 18000)}\n\n=== ANALYST REQUEST ===\n${prompt}`
+        : prompt;
+      const res = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          model: activeModel,
+          system_instruction: spec.instruction,
+          input: combined,
+          store: false,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `Gemini API HTTP ${res.status}`);
+      return { source: `Live · ${spec.label} (${activeModel})`, text: extractRestText(data) || '(Empty response)' };
+    }
+
+    return { source: `Offline · ${spec.label}`, text: offlineAnalystReply(prompt, activeMode) };
+  };
+
+  const sendPrompt = async (promptRaw: string, overrideMode?: AiSpecialistMode) => {
     const prompt = promptRaw.trim();
     if (!prompt || busy) return;
+    const useMode = overrideMode ?? mode;
+    const useModel = overrideMode ? SPECIALIST_MODES[overrideMode].defaultModel : model;
     setError('');
     setInput('');
-    setMessages((prev) => [...prev, { role: 'user', source: 'Analyst', text: prompt }]);
+    setMessages((prev) => [...prev, { role: 'user', source: `Analyst → ${SPECIALIST_MODES[useMode].label}`, text: prompt }]);
     setBusy(true);
-
-    const context = buildContext();
     try {
-      // 1) Prefer backend proxy if GEMINI_API_KEY env var is configured on server.py
-      if (serverKeyConfigured) {
-        const res = await fetch('/api/ai', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model, prompt, context }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || `Backend HTTP ${res.status}`);
-        }
-        setMessages((prev) => [...prev, { role: 'assistant', source: `Live · ${data.model}`, text: data.text }]);
-        return;
-      }
-
-      // 2) Otherwise, if user entered a session-only API key, call Gemini v1/interactions directly
-      const key = sessionKey.trim();
-      if (key) {
-        const combined = context
-          ? `=== WORKBENCH TELEMETRY CONTEXT ===\n${context.slice(0, 18000)}\n\n=== ANALYST REQUEST ===\n${prompt}`
-          : prompt;
-        const res = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': key,
-          },
-          body: JSON.stringify({
-            model,
-            system_instruction: DEFENSIVE_SYSTEM_PROMPT,
-            input: combined,
-            store: false,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          const msg = data?.error?.message || `Gemini API HTTP ${res.status}`;
-          throw new Error(msg);
-        }
-        const text = extractRestText(data) || '(No text returned by model)';
-        setMessages((prev) => [...prev, { role: 'assistant', source: `Live · ${model}`, text }]);
-        return;
-      }
-
-      // 3) Offline deterministic defensive engine fallback
-      const fallback = offlineAnalystReply(prompt);
-      setMessages((prev) => [...prev, { role: 'assistant', source: 'Offline Analyst Engine', text: fallback }]);
+      const out = await callModelOnce(prompt, useMode, useModel);
+      setMessages((prev) => [...prev, { role: 'assistant', ...out }]);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Request failed';
       setError(msg);
       setMessages((prev) => [
         ...prev,
-        {
-          role: 'assistant',
-          source: 'Offline Fallback',
-          text: `Live API call could not complete (${msg}). Falling back to offline analysis:\n\n${offlineAnalystReply(prompt)}`,
-        },
+        { role: 'assistant', source: 'Offline Fallback', text: `Live API failed (${msg}):\n\n${offlineAnalystReply(prompt, useMode)}` },
       ]);
     } finally {
       setBusy(false);
     }
+  };
+
+  const runAutomationPipeline = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    for (let i = 0; i < PIPELINE_STEPS.length; i++) {
+      const st = PIPELINE_STEPS[i];
+      setPipelineStep(i);
+      setMessages((prev) => [...prev, { role: 'user', source: `Auto-Pipeline · ${st.label}`, text: st.prompt }]);
+      try {
+        const out = await callModelOnce(st.prompt, st.mode, SPECIALIST_MODES[st.mode].defaultModel);
+        setMessages((prev) => [...prev, { role: 'assistant', ...out }]);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Request failed';
+        setError(msg);
+        setMessages((prev) => [
+          ...prev,
+          { role: 'assistant', source: `Offline · ${st.label}`, text: offlineAnalystReply(st.prompt, st.mode) },
+        ]);
+      }
+    }
+    setPipelineStep(null);
+    setBusy(false);
   };
 
   const liveMode = serverKeyConfigured || Boolean(sessionKey.trim());
@@ -299,23 +337,49 @@ export function AiEngineView() {
         <div>
           <h1 className="view-title">
             <Sparkles size={21} className="text-cyan" />
-            Sentinel AI — Defensive Threat-Hunting Engine
+            Sentinel AI Suite — Automation, OSINT &amp; Deep Reasoning
           </h1>
           <p className="view-subtitle">
-            Powered by your Gemini API key (`gemini-3.5-flash-lite` default, `store: false`) with instant offline playbook fallback.
+            4 specialized defensive AI modes powered by Gemini 3.5 / Helium / 4-Carbon (`store: false`) with chained multi-step task automation &amp; offline fallback.
           </p>
         </div>
-        <span className={`badge ${liveMode ? 'badge-ok' : 'badge-amber'}`}>
-          <Cpu size={12} /> {liveMode ? `LIVE: ${model}` : 'OFFLINE ENGINE (No Key Set)'}
-        </span>
+        <div className="flex-row">
+          <span className={`badge ${liveMode ? 'badge-ok' : 'badge-amber'}`}>
+            <Cpu size={12} /> {liveMode ? `LIVE: ${model}` : 'OFFLINE ENGINE'}
+          </span>
+          <button
+            id="btn-ai-pipeline"
+            className="btn btn-emerald btn-sm"
+            disabled={busy}
+            onClick={runAutomationPipeline}
+          >
+            <Workflow size={13} />
+            {pipelineStep !== null ? `Running Step ${pipelineStep + 1}/4...` : 'Run 4-Step Auto-Triage'}
+          </button>
+        </div>
+      </div>
+
+      {/* Specialist Mode Tabs */}
+      <div className="tab-strip">
+        {(Object.keys(SPECIALIST_MODES) as AiSpecialistMode[]).map((k) => {
+          const spec = SPECIALIST_MODES[k];
+          const Icon = spec.icon;
+          return (
+            <button
+              key={k}
+              className={`tab-btn ${mode === k ? 'active' : ''}`}
+              onClick={() => { setMode(k); setModel(spec.defaultModel); }}
+            >
+              <Icon size={13} /> {spec.label}
+            </button>
+          );
+        })}
       </div>
 
       <div className="alert-banner info">
         <ShieldCheck size={16} style={{ flexShrink: 0, marginTop: 1 }} />
         <span>
-          <strong>Authorized Defensive Guardrails Enabled:</strong> Sentinel AI thinks relentlessly through logs, obfuscation,
-          Sigma/YARA rules, attack paths, and gap remediation — while refusing malware creation, exploit weaponization,
-          or unauthorized attack automation.
+          <strong>Active Specialist:</strong> {SPECIALIST_MODES[mode].desc}. Strictly authorized &amp; defensive — refuses malware creation, exploit weaponization, illegal scraping, or guardrail bypasses.
         </span>
       </div>
 
@@ -323,12 +387,7 @@ export function AiEngineView() {
         <div className="grid-2">
           <div className="col" style={{ gap: 4 }}>
             <label className="mono text-muted" style={{ fontSize: 11 }}>MODEL</label>
-            <select
-              id="ai-model-select"
-              className="select mono"
-              value={model}
-              onChange={(e) => setModel(e.target.value)}
-            >
+            <select id="ai-model-select" className="select mono" value={model} onChange={(e) => setModel(e.target.value)}>
               {MODELS.map((m) => (
                 <option key={m.id} value={m.id}>{m.label}</option>
               ))}
@@ -368,10 +427,7 @@ export function AiEngineView() {
               );
             })}
           </div>
-          <button
-            className="btn btn-sm"
-            onClick={() => setMessages((m) => m.slice(0, 1))}
-          >
+          <button className="btn btn-sm" onClick={() => setMessages((m) => m.slice(0, 1))}>
             <Trash2 size={12} /> Clear Chat
           </button>
         </div>
@@ -380,10 +436,9 @@ export function AiEngineView() {
           {PLAYBOOKS.map((pb) => (
             <button
               key={pb.id}
-              id={`ai-pb-${pb.id}`}
-              className="btn btn-emerald btn-sm"
+              className="btn btn-sm btn-emerald"
               disabled={busy}
-              onClick={() => sendPrompt(pb.prompt)}
+              onClick={() => sendPrompt(pb.prompt, pb.mode)}
             >
               <Sparkles size={12} /> {pb.title}
             </button>
@@ -398,7 +453,7 @@ export function AiEngineView() {
         </div>
       )}
 
-      <div className="card col" style={{ gap: 10, minHeight: 320, maxHeight: 500, overflowY: 'auto' }}>
+      <div className="card col" style={{ gap: 10, minHeight: 280, maxHeight: 460, overflowY: 'auto' }}>
         {messages.map((m, idx) => (
           <div
             key={idx}
@@ -444,11 +499,7 @@ export function AiEngineView() {
             </pre>
           </div>
         ))}
-        {busy && (
-          <div className="mono text-cyan" style={{ fontSize: 12 }}>
-            Analyzing telemetry with {liveMode ? model : 'Offline Analyst Engine'}...
-          </div>
-        )}
+        {busy && <div className="mono text-cyan" style={{ fontSize: 12 }}>Running {SPECIALIST_MODES[mode].label}...</div>}
       </div>
 
       <form
@@ -464,7 +515,7 @@ export function AiEngineView() {
           className="input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask Sentinel AI to correlate logs, write Sigma/YARA rules, explain obfuscation, or audit gaps..."
+          placeholder={`Ask ${SPECIALIST_MODES[mode].label}...`}
           disabled={busy}
         />
         <button id="ai-send-btn" className="btn btn-cyan" type="submit" disabled={busy || !input.trim()}>
