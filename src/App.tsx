@@ -1,8 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Header } from './components/Header';
-import { SidebarNav, type ViewId } from './components/SidebarNav';
-import { MissionSidebar } from './components/MissionSidebar';
-import { OverviewView } from './components/OverviewView';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ViewId } from './components/SidebarNav';
 import { KillChainView } from './components/KillChainView';
 import { SiemConsoleView } from './components/SiemConsoleView';
 import { DfirLabView } from './components/DfirLabView';
@@ -10,7 +7,6 @@ import { ArsenalView } from './components/ArsenalView';
 import { UniversalTriageView } from './components/UniversalTriageView';
 import { ExposureGraphView } from './components/ExposureGraphView';
 import { CommandDeckView } from './components/CommandDeckView';
-import { AiEngineView } from './components/AiEngineView';
 import { UtilitiesView } from './components/UtilitiesView';
 import { PurpleBreachView } from './components/PurpleBreachView';
 import { ThreatHuntView } from './components/ThreatHuntView';
@@ -20,16 +16,46 @@ import { SupplyChainAsmView } from './components/SupplyChainAsmView';
 import { DeceptionLabView } from './components/DeceptionLabView';
 import { WarRoomView } from './components/WarRoomView';
 import { LiveBrainView } from './components/LiveBrainView';
-import { CommandPalette } from './components/CommandPalette';
 import { StyleguideView } from './components/StyleguideView';
-import { applyTheme, loadThemeChoice } from './hooks/useTheme';
-import { MISSION_OBJECTIVES } from './data/missionConfig';
 
-const STORAGE_KEY = 'btw_mission_state_v1';
+import { ShellHeader } from './components/shell/ShellHeader';
+import { AppRail } from './components/shell/AppRail';
+import { HomeViewV2 } from './components/shell/HomeViewV2';
+import { RightPanel } from './components/shell/RightPanel';
+import { CommandPaletteV2 } from './components/shell/CommandPaletteV2';
+import { ShortcutsDialog } from './components/shell/ShortcutsDialog';
+import { TourOverlay } from './components/shell/TourOverlay';
+import { Badge, Button, SegmentedControl } from './components/ui';
+import type { RibbonEvent } from './components/ui/IncidentRibbon';
+
+import {
+  formatHashForView,
+  getAreaDef,
+  parseHashRoute,
+  VIEW_TO_AREA,
+  type AreaId,
+  type RightTab,
+} from './config/navigation';
+import { useTheme } from './hooks/useTheme';
+import { MISSION_OBJECTIVES } from './data/missionConfig';
+import { SIEM_LOGS } from './data/incidentData';
+import {
+  buildInspectorFromLog,
+  buildRibbonEvents,
+  DEFAULT_SENSORS,
+  isLocalServerLikely,
+  type InspectorItem,
+  type SensorKey,
+  type SensorState,
+} from './utils/iocs';
+
+const MISSION_KEY = 'btw_mission_state_v1';
+const PINNED_KEY = 'btw_pinned_v2';
+const TOUR_KEY = 'btw_tour_done_v2';
 
 function loadMissionState(): { solved: Record<string, boolean>; values: Record<string, string> } {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(MISSION_KEY);
     if (!raw) return { solved: {}, values: {} };
     const parsed = JSON.parse(raw);
     return { solved: parsed.solved ?? {}, values: parsed.values ?? {} };
@@ -38,15 +64,66 @@ function loadMissionState(): { solved: Record<string, boolean>; values: Record<s
   }
 }
 
+function loadPinnedIds(): string[] {
+  try {
+    const raw = window.localStorage.getItem(PINNED_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function isTypingTarget(el: EventTarget | null): boolean {
+  if (!(el instanceof HTMLElement)) return false;
+  const tag = el.tagName.toLowerCase();
+  return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable;
+}
+
 export function App() {
-  const [view, setView] = useState<ViewId>('overview');
-  const [hash, setHash] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''));
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [missionOpen, setMissionOpen] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1180 : true
+  const { choice: theme, setChoice: setTheme } = useTheme();
+
+  const initialRoute = useMemo(
+    () => (typeof window !== 'undefined' ? parseHashRoute(window.location.hash) : parseHashRoute('')),
+    []
   );
-  const [elapsedSec, setElapsedSec] = useState(0);
+
+  const [isStyleguide, setIsStyleguide] = useState(initialRoute.isStyleguide);
+  const [view, setView] = useState<ViewId>(initialRoute.view);
+  const [area, setArea] = useState<AreaId>(initialRoute.area);
+
+  const [railCollapsed, setRailCollapsed] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(() => {
+    if (typeof window === 'undefined' || initialRoute.isStyleguide) return false;
+    try {
+      return window.localStorage.getItem(TOUR_KEY) !== '1';
+    } catch {
+      return false;
+    }
+  });
+  const [tourStep, setTourStep] = useState(0);
+
+  const [rightOpen, setRightOpen] = useState(() =>
+    initialRoute.openAiPanel || (typeof window !== 'undefined' ? window.innerWidth >= 1180 : true)
+  );
+  const [rightTab, setRightTab] = useState<RightTab>(
+    initialRoute.openAiPanel ? 'ai' : 'inspector'
+  );
+
+  const [sensors, setSensors] = useState<SensorState>(DEFAULT_SENSORS);
+  const [selectedEventId, setSelectedEventId] = useState<string | null>('NET-105');
+  const [customInspector, setCustomInspector] = useState<InspectorItem | null>(null);
+  const [pinnedIds, setPinnedIds] = useState<string[]>(() =>
+    typeof window !== 'undefined' ? loadPinnedIds() : []
+  );
+  const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const pendingGRef = useRef<number>(0);
+
   const [solved, setSolved] = useState<Record<string, boolean>>(() =>
     typeof window !== 'undefined' ? loadMissionState().solved : {}
   );
@@ -56,52 +133,152 @@ export function App() {
   const [chefIncoming, setChefIncoming] = useState<{ value: string; hint?: string; nonce: number } | null>(null);
   const [aiIncoming, setAiIncoming] = useState<{ text: string; nonce: number } | null>(null);
 
-  useEffect(() => {
-    applyTheme(loadThemeChoice());
-    const onHash = () => setHash(window.location.hash);
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
-
   const solvedCount = MISSION_OBJECTIVES.filter((m) => solved[m.id]).length;
   const incidentResolved = solvedCount === MISSION_OBJECTIVES.length;
+  const hasServer = isLocalServerLikely();
 
+  const ribbonEvents = useMemo(
+    () => buildRibbonEvents(sensors, incidentResolved),
+    [sensors, incidentResolved]
+  );
+
+  const activeInspectorItem = useMemo<InspectorItem | null>(() => {
+    if (customInspector) return customInspector;
+    if (!selectedEventId) return null;
+    const log = SIEM_LOGS.find((l) => l.id === selectedEventId);
+    return log ? buildInspectorFromLog(log, sensors) : null;
+  }, [customInspector, selectedEventId, sensors]);
+
+  // Persist mission & pinned IDs
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ solved, values }));
+      window.localStorage.setItem(MISSION_KEY, JSON.stringify({ solved, values }));
     } catch {
-      /* ignore quota / privacy mode errors */
+      /* ignore */
     }
   }, [solved, values]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setPaletteOpen((v) => !v);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    try {
+      window.localStorage.setItem(PINNED_KEY, JSON.stringify(pinnedIds));
+    } catch {
+      /* ignore */
+    }
+  }, [pinnedIds]);
+
+  const showToast = useCallback((msg: string, undo?: () => void) => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    setToast({ msg, undo });
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 4200);
   }, []);
 
+  const closeTour = useCallback(() => {
+    setTourOpen(false);
+    try {
+      window.localStorage.setItem(TOUR_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  // Close top-most overlay layer first (used by Esc and Back button)
+  const closeTopLayer = useCallback((): boolean => {
+    if (paletteOpen) { setPaletteOpen(false); return true; }
+    if (shortcutsOpen) { setShortcutsOpen(false); return true; }
+    if (tourOpen) { closeTour(); return true; }
+    if (moreOpen) { setMoreOpen(false); return true; }
+    if (rightOpen && window.innerWidth < 1180) { setRightOpen(false); return true; }
+    return false;
+  }, [closeTour, moreOpen, paletteOpen, rightOpen, shortcutsOpen, tourOpen]);
+
+  // Sync hash routing (including browser Back)
   useEffect(() => {
-    if (incidentResolved) return;
-    const t = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
-    return () => window.clearInterval(t);
-  }, [incidentResolved]);
+    const onHash = () => {
+      const parsed = parseHashRoute(window.location.hash);
+      setIsStyleguide(parsed.isStyleguide);
+      if (parsed.openAiPanel) {
+        setRightTab('ai');
+        setRightOpen(true);
+        return;
+      }
+      setArea(parsed.area);
+      setView(parsed.view);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
-  const handleSendToChef = (payload: string, hint?: string) => {
+  const navigateView = useCallback((nextView: ViewId) => {
+    if (nextView === 'ai') {
+      setRightTab('ai');
+      setRightOpen(true);
+      return;
+    }
+    const nextArea = VIEW_TO_AREA[nextView];
+    setIsStyleguide(false);
+    setArea(nextArea);
+    setView(nextView);
+    const nextHash = formatHashForView(nextView);
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+  }, []);
+
+  const selectArea = useCallback((nextArea: AreaId) => {
+    const def = getAreaDef(nextArea);
+    navigateView(def.defaultView);
+  }, [navigateView]);
+
+  const handleSelectRibbonEvent = useCallback((ev: RibbonEvent) => {
+    setCustomInspector(null);
+    setSelectedEventId(ev.id);
+    setRightTab('inspector');
+    setRightOpen(true);
+  }, []);
+
+  const handleInspectLogId = useCallback((logId: string) => {
+    setCustomInspector(null);
+    setSelectedEventId(logId);
+    setRightTab('inspector');
+    setRightOpen(true);
+  }, []);
+
+  const handleInspectCustomIoc = useCallback((item: InspectorItem) => {
+    setCustomInspector(item);
+    setRightTab('inspector');
+    setRightOpen(true);
+  }, []);
+
+  const handleToggleSensor = useCallback((key: SensorKey) => {
+    setSensors((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
+
+  const handleTogglePin = useCallback((item: InspectorItem) => {
+    const wasPinned = pinnedIds.includes(item.id);
+    setPinnedIds((prev) =>
+      wasPinned ? prev.filter((id) => id !== item.id) : [...prev, item.id]
+    );
+    showToast(
+      wasPinned ? `Unpinned ${item.id}` : `Pinned ${item.id} to case`,
+      () =>
+        setPinnedIds((prev) =>
+          wasPinned ? [...prev, item.id] : prev.filter((id) => id !== item.id)
+        )
+    );
+  }, [pinnedIds, showToast]);
+
+  const handleSendToChef = useCallback((payload: string, hint?: string) => {
     setChefIncoming({ value: payload, hint, nonce: Date.now() });
-    setView('dfir');
-  };
+    navigateView('dfir');
+  }, [navigateView]);
 
-  const handleSendToAi = (text: string) => {
+  const handleSendToAi = useCallback((text: string) => {
     setAiIncoming({ text, nonce: Date.now() });
-    setView('ai');
-  };
+    setRightTab('ai');
+    setRightOpen(true);
+  }, []);
 
-  const handleSubmitObjective = (id: string) => {
+  const handleSubmitObjective = useCallback((id: string) => {
     const obj = MISSION_OBJECTIVES.find((m) => m.id === id);
     if (!obj) return { ok: false, msg: 'Unknown objective.' };
     const val = values[id] ?? '';
@@ -113,98 +290,260 @@ export function App() {
     if (/^https?:\/\//i.test(val.trim()) && !val.toLowerCase().includes('.example')) {
       return {
         ok: false,
-        msg: 'This box checks the built-in INC-2026-0419 training case (decode from SIEM/CyberChef/Ghidra). To triage your own URL or file, open Universal Drop-Box.',
+        msg: 'This box checks the built-in INC-2026-0419 training case (decode from SIEM/CyberChef/Ghidra). To triage your own URL or file, open Investigate → Universal Drop-Box.',
       };
     }
     return { ok: false, msg: 'Not quite — check the Hint or cross-reference SIEM / CyberChef.' };
-  };
+  }, [values]);
 
-  const handleResetMission = () => {
+  const handleResetMission = useCallback(() => {
+    const prevSolved = solved;
+    const prevValues = values;
     setSolved({});
     setValues({});
-    setElapsedSec(0);
     try {
-      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(MISSION_KEY);
     } catch {
       /* ignore */
     }
-  };
+    showToast('Hunt Quiz reset', () => {
+      setSolved(prevSolved);
+      setValues(prevValues);
+    });
+  }, [showToast, solved, values]);
 
-  if (hash === '#/styleguide') {
+  // Global keyboard shortcuts (Ctrl/Cmd+K, j/k, Enter, Esc, ?, g <key>)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (closeTopLayer()) e.preventDefault();
+        return;
+      }
+
+      if (isTypingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === '?') {
+        e.preventDefault();
+        setShortcutsOpen((v) => !v);
+        return;
+      }
+
+      if (e.key === 'j' || e.key === 'k') {
+        e.preventDefault();
+        const idx = ribbonEvents.findIndex((r) => r.id === selectedEventId);
+        const delta = e.key === 'j' ? 1 : -1;
+        const nextIdx =
+          idx === -1 ? 0 : Math.max(0, Math.min(ribbonEvents.length - 1, idx + delta));
+        setCustomInspector(null);
+        setSelectedEventId(ribbonEvents[nextIdx].id);
+        return;
+      }
+
+      if (e.key === 'Enter' && !paletteOpen && !shortcutsOpen && !tourOpen && selectedEventId) {
+        if (document.activeElement === document.body) {
+          setRightTab('inspector');
+          setRightOpen(true);
+        }
+        return;
+      }
+
+      if (e.key.toLowerCase() === 'g') {
+        pendingGRef.current = Date.now();
+        return;
+      }
+
+      if (Date.now() - pendingGRef.current < 900) {
+        pendingGRef.current = 0;
+        const map: Record<string, AreaId> = {
+          h: 'home',
+          b: 'brain',
+          i: 'investigate',
+          r: 'respond',
+          a: 'harden',
+          t: 'toolbox',
+        };
+        const target = map[e.key.toLowerCase()];
+        if (target) {
+          e.preventDefault();
+          selectArea(target);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [closeTopLayer, paletteOpen, ribbonEvents, selectArea, selectedEventId, shortcutsOpen, tourOpen]);
+
+  if (isStyleguide) {
     return (
       <StyleguideView
         onExit={() => {
-          window.location.hash = '';
+          window.location.hash = '#/home';
+          setIsStyleguide(false);
         }}
       />
     );
   }
 
+  const areaDef = getAreaDef(area);
+  const activeSubTab = areaDef.subTabs.find((s) => s.id === view);
+
   return (
-    <div className="app-shell">
-      <Header
+    <div className="v2-scope v2-shell">
+      <ShellHeader
         incidentResolved={incidentResolved}
-        elapsedSec={elapsedSec}
+        ribbonEvents={ribbonEvents}
+        selectedEventId={customInspector ? null : selectedEventId}
         solvedCount={solvedCount}
-        missionOpen={missionOpen}
-        onToggleMission={() => setMissionOpen((v) => !v)}
-        onToggleMobileNav={() => setMobileNavOpen((v) => !v)}
+        rightOpen={rightOpen}
+        theme={theme}
+        onThemeChange={setTheme}
+        onGoHome={() => selectArea('home')}
+        onSelectEvent={handleSelectRibbonEvent}
         onOpenPalette={() => setPaletteOpen(true)}
+        onToggleRight={() => setRightOpen((v) => !v)}
       />
 
-      <div className="app-body">
-        <SidebarNav
-          active={view}
-          onSelect={setView}
-          mobileOpen={mobileNavOpen}
-          onCloseMobile={() => setMobileNavOpen(false)}
+      <div className="v2-body">
+        <AppRail
+          activeArea={area}
+          collapsed={railCollapsed}
+          moreOpen={moreOpen}
+          theme={theme}
+          solvedCount={solvedCount}
+          onSelectArea={selectArea}
+          onToggleCollapsed={() => setRailCollapsed((v) => !v)}
+          onToggleMore={setMoreOpen}
+          onOpenAi={() => { setRightTab('ai'); setRightOpen(true); }}
+          onOpenMission={() => { setRightTab('mission'); setRightOpen(true); }}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
+          onStartTour={() => { setTourStep(0); setTourOpen(true); }}
+          onThemeChange={setTheme}
         />
 
-        <main className="main-content">
-          {view === 'overview' && (
-            <OverviewView
-              solvedCount={solvedCount}
-              onNavigate={setView}
-              onOpenMission={() => setMissionOpen(true)}
-            />
+        <div className="v2-main-wrap">
+          {areaDef.subTabs.length > 1 && (
+            <div className="v2-subnav">
+              <SegmentedControl<ViewId>
+                label={`${areaDef.label} sections`}
+                value={view}
+                onChange={navigateView}
+                options={areaDef.subTabs.map((s) => ({
+                  value: s.id,
+                  label: s.shortLabel,
+                }))}
+              />
+              {activeSubTab?.needsServer && !hasServer && (
+                <Badge tone="warn">Needs local server for live API</Badge>
+              )}
+            </div>
           )}
-          {view === 'brain' && <LiveBrainView onSendToAi={handleSendToAi} />}
-          {view === 'killchain' && <KillChainView onNavigate={setView} />}
-          {view === 'siem' && <SiemConsoleView onSendToChef={handleSendToChef} />}
-          {view === 'dfir' && <DfirLabView incomingPayload={chefIncoming} />}
-          {view === 'hunt' && <ThreatHuntView />}
-          {view === 'deception' && <DeceptionLabView />}
-          {view === 'warroom' && <WarRoomView />}
-          {view === 'ai' && <AiEngineView incomingPrompt={aiIncoming} />}
-          {view === 'purple' && <PurpleBreachView />}
-          {view === 'pentest' && <PentestWorkspaceView />}
-          {view === 'osint' && <OsintHubView />}
-          {view === 'asm' && <SupplyChainAsmView />}
-          {view === 'triage' && <UniversalTriageView />}
-          {view === 'utils' && <UtilitiesView />}
-          {view === 'graph' && <ExposureGraphView />}
-          {view === 'deck' && <CommandDeckView />}
-          {view === 'arsenal' && <ArsenalView />}
-        </main>
 
-        <MissionSidebar
-          open={missionOpen}
-          onClose={() => setMissionOpen(false)}
+          <main className="v2-main">
+            {view === 'overview' && (
+              <HomeViewV2
+                ribbonEvents={ribbonEvents}
+                selectedEventId={customInspector ? null : selectedEventId}
+                sensors={sensors}
+                solvedCount={solvedCount}
+                pinnedCount={pinnedIds.length}
+                incidentResolved={incidentResolved}
+                onToggleSensor={handleToggleSensor}
+                onSelectEvent={handleSelectRibbonEvent}
+                onContinue={() => navigateView('siem')}
+                onOpenArea={selectArea}
+                onOpenMission={() => { setRightTab('mission'); setRightOpen(true); }}
+                onStartTour={() => { setTourStep(0); setTourOpen(true); }}
+              />
+            )}
+
+            {view !== 'overview' && (
+              <div className="v2-legacy-host">
+                {view === 'brain' && <LiveBrainView onSendToAi={handleSendToAi} />}
+                {view === 'killchain' && <KillChainView onNavigate={navigateView} />}
+                {view === 'siem' && <SiemConsoleView onSendToChef={handleSendToChef} />}
+                {view === 'dfir' && <DfirLabView incomingPayload={chefIncoming} />}
+                {view === 'hunt' && <ThreatHuntView />}
+                {view === 'deception' && <DeceptionLabView />}
+                {view === 'warroom' && <WarRoomView />}
+                {view === 'purple' && <PurpleBreachView />}
+                {view === 'pentest' && <PentestWorkspaceView />}
+                {view === 'osint' && <OsintHubView />}
+                {view === 'asm' && <SupplyChainAsmView />}
+                {view === 'triage' && <UniversalTriageView />}
+                {view === 'utils' && <UtilitiesView />}
+                {view === 'graph' && <ExposureGraphView />}
+                {view === 'deck' && <CommandDeckView />}
+                {view === 'arsenal' && <ArsenalView />}
+              </div>
+            )}
+          </main>
+        </div>
+
+        <RightPanel
+          open={rightOpen}
+          tab={rightTab}
+          onChangeTab={setRightTab}
+          onClose={() => setRightOpen(false)}
+          item={activeInspectorItem}
+          pinnedIds={pinnedIds}
+          onTogglePin={handleTogglePin}
+          onSelectRelated={handleInspectLogId}
+          onSendToChef={handleSendToChef}
           solved={solved}
           values={values}
           onChangeValue={(id, val) => setValues((p) => ({ ...p, [id]: val }))}
           onSubmitObjective={handleSubmitObjective}
-          onReset={handleResetMission}
+          onResetMission={handleResetMission}
+          aiPromptSeed={aiIncoming}
         />
       </div>
 
-      <CommandPalette
+      <CommandPaletteV2
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
-        onNavigate={setView}
-        onOpenMission={() => setMissionOpen(true)}
-        onSendToChef={handleSendToChef}
+        onSelectArea={selectArea}
+        onSelectView={navigateView}
+        onInspectIoc={handleInspectCustomIoc}
+        onInspectLogId={handleInspectLogId}
+        onOpenAi={() => { setRightTab('ai'); setRightOpen(true); }}
+        onOpenMission={() => { setRightTab('mission'); setRightOpen(true); }}
+        onStartTour={() => { setTourStep(0); setTourOpen(true); }}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
+        onThemeChange={setTheme}
       />
+
+      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+
+      <TourOverlay
+        open={tourOpen}
+        step={tourStep}
+        onStep={setTourStep}
+        onClose={closeTour}
+      />
+
+      {toast && (
+        <div className="v2-toast" role="status" aria-live="polite">
+          <span>{toast.msg}</span>
+          {toast.undo && (
+            <Button
+              variant="defender"
+              onClick={() => {
+                toast.undo?.();
+                setToast(null);
+              }}
+            >
+              Undo
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

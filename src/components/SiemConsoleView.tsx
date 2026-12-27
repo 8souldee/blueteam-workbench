@@ -208,7 +208,7 @@ export function SiemConsoleView({ onSendToChef }: SiemConsoleViewProps) {
                           fontSize: 11,
                           color: log.feed === 'custom' ? 'var(--amber)' : 'var(--text-secondary)',
                           wordBreak: 'break-all',
-                          background: '#05080c',
+                          background: 'var(--v2-inset, #05080c)',
                           padding: '5px 7px',
                           borderRadius: 6,
                           border: '1px solid var(--border-subtle)',
