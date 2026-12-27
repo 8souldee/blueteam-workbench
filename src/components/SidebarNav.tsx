@@ -12,6 +12,7 @@ import {
   Sparkles,
   Swords,
   Wrench,
+  SearchCode,
 } from 'lucide-react';
 
 export type ViewId =
@@ -19,6 +20,7 @@ export type ViewId =
   | 'killchain'
   | 'siem'
   | 'dfir'
+  | 'hunt'
   | 'ai'
   | 'purple'
   | 'triage'
@@ -47,6 +49,7 @@ const ITEMS: Array<{
   { id: 'killchain', label: 'Red vs. Blue Chain', short: 'Chain', icon: GitCompare, badge: '5', activeClass: 'active-crimson' },
   { id: 'siem', label: 'SIEM Log Console', short: 'SIEM', icon: Database, badge: '27', activeClass: 'active' },
   { id: 'dfir', label: 'DFIR & Malware Lab', short: 'DFIR', icon: Microscope, badge: '6', activeClass: 'active-amber' },
+  { id: 'hunt', label: 'Threat Hunt & FIM', short: 'Hunt', icon: SearchCode, badge: '5', activeClass: 'active-emerald' },
   { section: 'Unified SecOps', id: 'ai', label: 'Sentinel AI Engine', short: 'AI', icon: Sparkles, badge: '3.5', activeClass: 'active' },
   { id: 'purple', label: 'Purple-Team & 2026', short: 'Purple', icon: Swords, badge: 'OPS', activeClass: 'active-coral' },
   { id: 'triage', label: 'Universal Drop-Box', short: 'Triage', icon: FileSearch, badge: 'NEW', activeClass: 'active-emerald' },

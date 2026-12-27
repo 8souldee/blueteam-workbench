@@ -55,6 +55,18 @@ class BackendSuiteTests(unittest.TestCase):
         self.assertIn("Defensive", DEFENSIVE_SYSTEM_PROMPT)
         self.assertIn("Refuse requests", DEFENSIVE_SYSTEM_PROMPT)
 
+    def test_fim_diff_detects_tampering(self):
+        from fim_diff import diff_manifests
+
+        res = diff_manifests(
+            {"sshd_config": "aaa", "old.conf": "bbb"},
+            {"sshd_config": "ccc", "backdoor.sh": "ddd"},
+        )
+        self.assertFalse(res["clean"])
+        self.assertEqual(res["added"], ["backdoor.sh"])
+        self.assertEqual(res["removed"], ["old.conf"])
+        self.assertEqual(res["modified"], ["sshd_config"])
+
 
 if __name__ == "__main__":
     unittest.main()

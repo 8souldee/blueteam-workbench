@@ -13,6 +13,7 @@ import { CommandDeckView } from './components/CommandDeckView';
 import { AiEngineView } from './components/AiEngineView';
 import { UtilitiesView } from './components/UtilitiesView';
 import { PurpleBreachView } from './components/PurpleBreachView';
+import { ThreatHuntView } from './components/ThreatHuntView';
 import { MISSION_OBJECTIVES } from './data/missionConfig';
 
 export function App() {
@@ -88,6 +89,7 @@ export function App() {
           {view === 'killchain' && <KillChainView onNavigate={setView} />}
           {view === 'siem' && <SiemConsoleView onSendToChef={handleSendToChef} />}
           {view === 'dfir' && <DfirLabView incomingPayload={chefIncoming} />}
+          {view === 'hunt' && <ThreatHuntView />}
           {view === 'ai' && <AiEngineView />}
           {view === 'purple' && <PurpleBreachView />}
           {view === 'triage' && <UniversalTriageView />}

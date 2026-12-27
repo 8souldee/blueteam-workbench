@@ -23,6 +23,7 @@ An AMOLED true-black, cross-device (laptop, tablet, mobile PWA) cybersecurity wo
 9. **Sentinel AI — Defensive Threat-Hunting Engine** — Integrates your own Gemini API key (`gemini-3.5-flash-lite` default, plus `gemini-helium` & `gemini-4-carbon`, `store: false`) via backend `GEMINI_API_KEY` proxy or session-only browser memory, with instant offline playbook fallback (attack-chain correlation, Sigma/YARA rule generation, containment checklists, obfuscation breakdowns, executive reports). Strictly defensive & authorized.
 10. **Purple-Team Ops, 2026 Breach Lab & AI Security** — Interactive authorized Red/Blue MITRE ATT&CK matrix with detection coverage scoring & RoE export, 2026 threat-archetype playbooks (OAuth token replay, AI prompt injection, supply-chain poisoning, RaaS, Web3 bridges, API BOLA), heuristic LLM prompt-injection tester, and live local host posture scanning (`GET /api/posture`).
 11. **SecOps Power Utilities (7 Real Offline Tools)** — JWT decoder & security auditor, HTTP response header grader (`A–F`), Bitcoin/EVM address & Solidity static security audit, password/key entropy & crack-time lab, IPv4 CIDR/subnet segmentation calculator, CVSS v3.1-style estimator, and Sigma/YARA rule studio.
+12. **Threat Hunt, Email Forensics & FIM Suite** — Bulk SSH/Nginx/app log anomaly hunter, raw `.eml` header spoofing & SPF/DKIM/DMARC analyzer, SHA-256 config drift/tamper diffing, IOC defang/refang + live regex tester, and downloadable forensic case bundle (`.md`).
 
 ## Footprint
 Under **1 MB** built (well below the 300 MB budget) with **zero external API keys required** to run.
@@ -41,6 +42,8 @@ npm run build    # outputs self-contained dist/index.html
 python3 backend/parse_logs.py
 python3 backend/triage_file.py backend/sample_data/custom_app_logs.txt
 python3 backend/audit_posture.py
+python3 backend/fim_diff.py snapshot backend/sample_data /tmp/baseline.json
+python3 backend/fim_diff.py verify backend/sample_data /tmp/baseline.json
 python3 -m unittest backend/tests/test_backend.py
 
 # Serve app + local APIs (optional: export GEMINI_API_KEY for live Sentinel AI)
