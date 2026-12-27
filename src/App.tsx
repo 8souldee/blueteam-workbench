@@ -110,6 +110,12 @@ export function App() {
       setSolved((p) => ({ ...p, [id]: true }));
       return { ok: true, msg: 'Verified! IOC confirmed.' };
     }
+    if (/^https?:\/\//i.test(val.trim()) && !val.toLowerCase().includes('.example')) {
+      return {
+        ok: false,
+        msg: 'This box checks the built-in INC-2026-0419 training case (decode from SIEM/CyberChef/Ghidra). To triage your own URL or file, open Universal Drop-Box.',
+      };
+    }
     return { ok: false, msg: 'Not quite — check the Hint or cross-reference SIEM / CyberChef.' };
   };
 

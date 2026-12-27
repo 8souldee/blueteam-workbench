@@ -5,30 +5,118 @@ import { BURP_REQUESTS, NMAP_PRESETS, OSINT_DORKS } from '../data/securityDeck';
 type DeckTab = 'kali' | 'nmap' | 'burp' | 'osint';
 
 const INITIAL_TERM: Array<{ kind: 'sys' | 'cmd' | 'out'; text: string }> = [
-  { kind: 'sys', text: 'BlueTeam Workbench — Kali SecOps Sandbox Shell (v2026.4)' },
-  { kind: 'sys', text: 'Scope: Authorized Lab Simulation ONLY (10.14.22.0/24, RFC TEST-NET, .example)' },
-  { kind: 'sys', text: 'Type "help" for available commands: nmap, tshark, strings, grep, volatility, burp, yara, parse_logs.py, whois, dig, status' },
+  { kind: 'sys', text: 'BlueTeam Workbench — Simulated Lab Terminal (Browser Sandbox)' },
+  { kind: 'sys', text: 'NOTE: Offline HTML cannot run real OS commands (apt/sudo/sockets). For real tools on Android use Termux; on PC use Docker.' },
+  { kind: 'sys', text: 'Type "help" for all lab commands (nmap, tshark, grep, burp, volatility, yara, ip a, ls, cat, ps, ss, whois, dig, strings, status).' },
 ];
+
+const SIM_FILES: Record<string, string> = {
+  'custom_app_logs.txt': `2026-12-26 08:10:02Z :: [ledger_agent] INFO host=FIN-WKS-042 pid=2210 -> gc_cycle ok
+2026-12-26 08:15:39Z | [telemetry_shim] WARN host=FIN-WKS-042 pid=4812 -> mutex=Global\\QL_RAT_2026_MUTEX blob=c3luYy1lZGdlLmNvYmFsdC1yZWxheS5leGFtcGxl
+2026-12-26 08:18:46Z :: [net_bridge] ALERT host=FIN-WKS-042 pid=4812 dst=198.51.100.42:4443 -> b64=aHR0cHM6Ly9zeW5jLWVkZ2UuY29iYWx0LXJlbGF5LmV4YW1wbGU6NDQ0My9hcGkvdjIvYmVhY29u`,
+  'notes.txt': `Case: INC-2026-0419 (Simulated)
+Host: FIN-WKS-042 (10.14.22.105)
+Suspect PID: 4812 (svch0st_upd.exe)
+Persistence: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\WinTelemetrySync`,
+  'ioc_summary.txt': `sync-edge.cobalt-relay.example
+198.51.100.42:4443
+203.0.113.77:8443
+svch0st_upd.exe
+WinTelemetrySync`,
+};
 
 function runSimCommand(raw: string): string {
   const cmd = raw.trim();
   const lower = cmd.toLowerCase();
+  const bin = lower.split(/\s+/)[0];
   if (!cmd) return '';
+
   if (lower === 'help') {
     return [
-      'Available simulated lab commands:',
-      '  nmap 10.14.22.105        Run port & service scan on FIN-WKS-042',
-      '  nmap 198.51.100.42       Inspect simulated C2 relay ports',
+      'Available SIMULATED lab commands (INC-2026-0419):',
+      '  ls / pwd / whoami / id / uname / date   Lab environment info',
+      '  cat <file>               Read lab files (custom_app_logs.txt, notes.txt, ioc_summary.txt)',
+      '  grep <pattern> [file]    Search lab files & IOCs',
+      '  ip a / ifconfig / ipconfig   Show simulated network interfaces',
+      '  ps / ss / netstat        Show simulated processes & TCP/4443 socket',
+      '  nmap 10.14.22.105        Simulated port & service scan (FIN-WKS-042)',
+      '  nmap 198.51.100.42       Simulated C2 relay scan',
       '  tshark -r incident.pcap  Print RAT C2 packet summary',
+      '  burp                     Show intercepted C2 HTTP/API findings summary',
       '  volatility malfind       Show injected RWX memory & PID 4812',
-      '  yara scan svch0st_upd    Match Quasar/DarkLedger YARA rules',
+      '  yara scan svch0st_upd    Match Quasar-style RAT YARA rules',
       '  parse_logs.py            Normalize messy custom app logs to JSON',
       '  dig sync-edge.cobalt-relay.example',
       '  whois 198.51.100.42      Passive RFC TEST-NET lookup',
       '  strings svch0st_upd.exe  Extract key suspicious strings',
-      '  status                   Show incident containment status',
-      '  clear                    Clear terminal screen',
+      '  status / clear           Incident status or clear screen',
     ].join('\n');
+  }
+
+  if (bin === 'sudo' || bin === 'apt' || bin === 'apt-get' || bin === 'pkg' || bin === 'pip' || bin === 'pip3') {
+    return `[Browser Sandbox — Simulated] "${bin}" cannot install packages inside an offline HTML file.
+To run REAL Linux security tools:
+  • Android: Install Termux -> pkg install python nmap tcpdump openssl dnsutils whois sqlite jq git
+  • Desktop: Run "docker compose --profile full up --build -d blueteam-full"`;
+  }
+  if (bin === 'curl' || bin === 'wget' || bin === 'ping') {
+    return `[Browser Sandbox — Simulated] Raw outbound "${bin}" requests are blocked by the browser.
+Use "Universal Drop-Box" for offline static analysis or run backend/vuln_intel.py & osint_passive.py on Termux/Linux.`;
+  }
+  if (lower === 'pwd') return '/home/analyst/inc-2026-0419';
+  if (lower === 'whoami') return 'analyst (simulated lab user)';
+  if (lower === 'id') return 'uid=1000(analyst) gid=1000(analyst) groups=1000(analyst),27(soc-lab)';
+  if (lower.startsWith('uname')) return 'Linux kali-blueteam-sim 6.8.0-lab #1 SMP (SIMULATED SANDBOX)';
+  if (lower === 'date') return new Date().toUTCString();
+  if (lower.startsWith('echo ')) return cmd.slice(5);
+  if (lower === 'ls' || lower.startsWith('ls ')) {
+    return 'custom_app_logs.txt   incident.pcap   ioc_summary.txt   notes.txt   parse_logs.py   svch0st_upd.exe';
+  }
+  if (lower.startsWith('cat ')) {
+    const file = cmd.slice(4).trim();
+    if (SIM_FILES[file]) return `[SIMULATED ${file}]\n${SIM_FILES[file]}`;
+    return `cat: ${file}: try one of: ${Object.keys(SIM_FILES).join(', ')}`;
+  }
+  if (lower.startsWith('grep')) {
+    const parts = cmd.split(/\s+/).slice(1).filter((p) => !p.startsWith('-'));
+    const pattern = (parts[0] ?? '').replace(/^["']|["']$/g, '');
+    if (!pattern) return 'Usage: grep <pattern> [file]   (example: grep 4812 custom_app_logs.txt)';
+    const hay = Object.entries(SIM_FILES)
+      .filter(([name]) => !parts[1] || name === parts[1])
+      .flatMap(([name, body]) =>
+        body
+          .split('\n')
+          .filter((line) => line.toLowerCase().includes(pattern.toLowerCase()))
+          .map((line) => `${name}: ${line}`)
+      );
+    return hay.length ? hay.join('\n') : `(no matches for "${pattern}" in simulated lab files)`;
+  }
+  if (lower === 'ipconfig' || lower === 'ifconfig' || lower.startsWith('ip ') || lower === 'ip') {
+    return `[SIMULATED LAB INTERFACES — NOT YOUR DEVICE]
+eth0: UP  inet 10.14.22.105/24  brd 10.14.22.255  (FIN-WKS-042)
+      Default Gateway: 10.14.22.1  DNS: 10.14.22.2
+lo:   UP  inet 127.0.0.1/8`;
+  }
+  if (lower === 'ps' || lower.startsWith('ps ')) {
+    return `[SIMULATED PROCESS LIST — FIN-WKS-042]
+PID   PPID  USER          COMMAND
+1840  1     CORP\\m.patel  explorer.exe
+3720  1840  CORP\\m.patel  cmd.exe /c start /min
+3904  3720  CORP\\m.patel  powershell.exe -NoP -W Hidden -EncodedCommand ...
+4812  3904  CORP\\m.patel  svch0st_upd.exe --silent   [!] SUSPECT RAT
+6128  1840  CORP\\m.patel  explorer.exe (injected thread from PID 4812)`;
+  }
+  if (lower === 'ss' || lower.startsWith('ss ') || lower === 'netstat' || lower.startsWith('netstat ')) {
+    return `[SIMULATED SOCKETS — FIN-WKS-042]
+Proto  Local Address         Foreign Address       State        PID/Program
+TCP    10.14.22.105:51842    198.51.100.42:4443    ESTABLISHED  4812/svch0st_upd.exe [!] C2
+TCP    10.14.22.105:51910    10.14.22.14:445       TIME_WAIT    4812/svch0st_upd.exe [!] SMB probe
+TCP    10.14.22.105:49670    192.0.2.15:443        ESTABLISHED  2210/ledger_agent.exe`;
+  }
+  if (lower.startsWith('burp')) {
+    return `[SIMULATED BURP PROXY SUMMARY — Open "Burp Proxy / Repeater" tab for raw HTTP]
+1. POST sync-edge.cobalt-relay.example:4443/api/v2/beacon  [CRITICAL] C2 heartbeat + Base64 field
+2. GET  portal.corp.example/api/users?search=patel         [HIGH]     CORS wildcard (*), missing CSP/HSTS/HttpOnly`;
   }
   if (lower.startsWith('nmap') && lower.includes('198.51.100.42')) {
     return `Starting Nmap 7.95 ( https://nmap.org ) — LAB SIMULATION
@@ -36,7 +124,7 @@ Nmap scan report for 198.51.100.42
 Host is up (0.038s latency).
 PORT     STATE    SERVICE        VERSION
 22/tcp   filtered ssh            drop-policy
-4443/tcp open     ssl/https-alt  DarkLedger-RAT C2 (self-signed CN=sync-edge.cobalt-relay.example)
+4443/tcp open     ssl/https-alt  Quasar-style RAT C2 (self-signed CN=sync-edge.cobalt-relay.example)
 6667/tcp closed   irc            blocked by FW-EDGE-01`;
   }
   if (lower.startsWith('nmap')) {
@@ -51,21 +139,22 @@ PORT     STATE    SERVICE      VERSION
 5985/tcp open     wsman        WinRM HTTP`;
   }
   if (lower.startsWith('tshark')) {
-    return `  1 0.000000 10.14.22.105 -> 10.14.22.2    DNS  sync-edge.cobalt-relay.example (A)
+    return `[SIMULATED PCAP]
+  1 0.000000 10.14.22.105 -> 10.14.22.2    DNS  sync-edge.cobalt-relay.example (A)
   3 0.041902 10.14.22.105 -> 203.0.113.77  HTTP GET /stage.ps1 [PowerShell/5.1]
   7 0.292884 10.14.22.105 -> 198.51.100.42 RAT  {"op":"HELLO","pid":4812,"key":"0x5A"}
   8 0.331044 198.51.100.42 -> 10.14.22.105 RAT  TASK: reg_persist (WinTelemetrySync)
   9 4.112090 10.14.22.105 -> 10.14.22.14   SMB  Negotiate \\\\10.14.22.14\\IPC$`;
   }
   if (lower.includes('volatility')) {
-    return `Volatility 3 Framework 2.7.0 — malfind + netscan
+    return `[SIMULATED VOLATILITY 3] malfind + netscan
 PID   Process          VAD Start     Protection               Tag
 4812  svch0st_upd.exe  0x01a40000    PAGE_EXECUTE_READWRITE   MZ_IN_RAM (Entropy 7.42)
 6128  explorer.exe     0x7ff9001200  PAGE_EXECUTE_READWRITE   Injected by PID 4812
 ACTIVE SOCKET: 10.14.22.105:51842 -> 198.51.100.42:4443 ESTABLISHED (PID 4812)`;
   }
   if (lower.startsWith('yara')) {
-    return `MATCH DarkLedger_QuasarRAT_2026  svch0st_upd.exe
+    return `[SIMULATED YARA MATCH] DarkLedger_QuasarRAT_2026  svch0st_upd.exe
   $mutex = "Global\\\\QL_RAT_2026_MUTEX"
   $runkey = "WinTelemetrySync"
   $xor_hint = 0x5A  (30-byte C2 array -> sync-edge.cobalt-relay.example)`;
@@ -89,7 +178,7 @@ sync-edge.cobalt-relay.example.  30  IN  A  198.51.100.42
   }
   if (lower.startsWith('whois')) {
     return `NetRange: 198.51.100.0 - 198.51.100.255 (TEST-NET-2, RFC 5737 Documentation)
-SimLabel: Simulated Bulletproof Relay (ASN-64512) | Domain Age: 4 days`;
+SimLabel: Simulated Relay (ASN-64512) | Domain Age: 4 days`;
   }
   if (lower.startsWith('strings')) {
     return `Global\\QL_RAT_2026_MUTEX
@@ -99,9 +188,9 @@ c3luYy1lZGdlLmNvYmFsdC1yZWxheS5leGFtcGxl
 update_helper.dll`;
   }
   if (lower === 'status') {
-    return `[INC-2026-0419] Host: FIN-WKS-042 | Implant: svch0st_upd.exe (4812) | C2: sync-edge.cobalt-relay.example:4443 | Status: AWAITING ANALYST SUBMISSION`;
+    return `[INC-2026-0419 · SIMULATED] Host: FIN-WKS-042 | Implant: svch0st_upd.exe (4812) | C2: sync-edge.cobalt-relay.example:4443`;
   }
-  return `bash: simulated shell — "${cmd.split(' ')[0]}" not in lab command set. Type "help" for available commands.`;
+  return `Simulated browser shell: "${cmd.split(/\s+/)[0]}" isn't in the lab command set. Type "help" to see supported commands (for real Linux, use Termux or Docker).`;
 }
 
 export function CommandDeckView() {
@@ -182,8 +271,11 @@ export function CommandDeckView() {
       {/* ── KALI TERMINAL ── */}
       {tab === 'kali' && (
         <div className="col" style={{ gap: 10 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-secondary)', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+            <strong>Simulated browser shell</strong> — commands replay INC-2026-0419 lab output only. For real Linux tools (<code>nmap</code>, <code>apt</code>, sockets), use <strong>Termux</strong> on Android or <code>docker compose --profile full</code> on PC.
+          </div>
           <div className="toolbar">
-            {['nmap 10.14.22.105', 'tshark -r incident.pcap', 'volatility malfind', 'yara scan svch0st_upd', 'parse_logs.py', 'strings svch0st_upd.exe'].map((q) => (
+            {['nmap 10.14.22.105', 'tshark -r incident.pcap', 'grep 4812', 'burp', 'volatility malfind', 'yara scan svch0st_upd', 'ip a', 'ps'].map((q) => (
               <button key={q} className="btn btn-sm" onClick={() => execTerm(q)}>
                 $ {q}
               </button>

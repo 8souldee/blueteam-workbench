@@ -1213,8 +1213,27 @@ pre,
   .kpi-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .incident-chip {
+  .incident-chip,
+  .palette-kbd {
     display: none;
+  }
+  .app-header {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .header-left,
+  .header-right {
+    gap: 6px;
+  }
+  .brand {
+    gap: 7px;
+  }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+  .brand-title {
+    font-size: 13px;
   }
   .view-title {
     font-size: 17px;

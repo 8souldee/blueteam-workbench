@@ -49,7 +49,7 @@ export function Header({
 
         <span className={`incident-chip ${incidentResolved ? 'resolved' : ''}`}>
           <span className="pulse-dot" />
-          {incidentResolved ? 'INC-2026-0419 CLOSED' : 'LIVE: INC-2026-0419'}
+          {incidentResolved ? 'INC-2026-0419 CLOSED · SIM' : 'INC-2026-0419 · SIMULATED'}
         </span>
       </div>
 
@@ -59,9 +59,10 @@ export function Header({
           className="btn btn-sm"
           onClick={onOpenPalette}
           title="Quick jump (Ctrl+K / Cmd+K)"
+          aria-label="Quick search"
         >
           <Search size={13} className="text-cyan" />
-          <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>⌘K</span>
+          <span className="mono palette-kbd" style={{ fontSize: 11, color: 'var(--text-muted)' }}>⌘K</span>
         </button>
 
         <div className="header-stat" title="Active investigation timer">
