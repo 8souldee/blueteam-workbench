@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type PointerEvent } from 'react';
 import {
   X,
   Pin,
@@ -16,6 +16,7 @@ import {
 import type { RightTab } from '../../config/navigation';
 import type { InspectorItem } from '../../utils/iocs';
 import { isLocalServerLikely } from '../../utils/iocs';
+import { useFocusRestore } from '../../utils/motion';
 import { MISSION_OBJECTIVES } from '../../data/missionConfig';
 import { Badge, Button, EmptyState, Input, Notice, SegmentedControl } from '../ui';
 import { SafeMarkdown } from '../ui/SafeMarkdown';
@@ -123,6 +124,37 @@ export function RightPanel({
       text: 'Select any event tick or IOC to inspect it. Ask a question below — I treat logs as **untrusted data** and never execute actions automatically.',
     },
   ]);
+  const [dragY, setDragY] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const dragStartRef = useRef<{ y: number; t: number } | null>(null);
+
+  useFocusRestore(open);
+
+  const onHandlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (window.innerWidth > 860) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragStartRef.current = { y: e.clientY, t: performance.now() };
+    setDragging(true);
+  };
+
+  const onHandlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!dragStartRef.current) return;
+    const dy = Math.max(0, e.clientY - dragStartRef.current.y);
+    setDragY(dy);
+  };
+
+  const onHandlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (!dragStartRef.current) return;
+    const dy = Math.max(0, e.clientY - dragStartRef.current.y);
+    const dt = Math.max(1, performance.now() - dragStartRef.current.t);
+    const velocity = dy / dt;
+    dragStartRef.current = null;
+    setDragging(false);
+    setDragY(0);
+    if (dy >= 96 || (dy >= 48 && velocity > 0.45)) {
+      onClose();
+    }
+  };
 
   if (!open) return null;
 
@@ -153,8 +185,21 @@ export function RightPanel({
   return (
     <>
       <div className="v2-right-backdrop open" onClick={onClose} aria-hidden="true" />
-      <aside className="v2-right" aria-label="Context side panel">
-        <div className="v2-sheet-handle" aria-hidden="true"><span /></div>
+      <aside
+        className={`v2-right ${dragging ? 'is-dragging' : ''}`.trim()}
+        style={dragY > 0 ? { transform: `translateY(${dragY}px)` } : undefined}
+        aria-label="Context side panel"
+      >
+        <div
+          className="v2-sheet-handle"
+          role="presentation"
+          onPointerDown={onHandlePointerDown}
+          onPointerMove={onHandlePointerMove}
+          onPointerUp={onHandlePointerUp}
+          onPointerCancel={onHandlePointerUp}
+        >
+          <span />
+        </div>
 
         <div className="v2-right-head">
           <SegmentedControl<RightTab>

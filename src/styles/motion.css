@@ -1,0 +1,395 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   BlueTeam Workbench v2 — Phase 3 Motion System
+   Only animates transform, opacity, and clip-path.
+   Durations: 120ms fast / 200ms med / 320ms slow (exits 70%).
+   Easings: enter cubic-bezier(.2,.8,.2,1), exit cubic-bezier(.4,0,1,1).
+   Reduced motion: opacity only, zero autoplay.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ─── View Transitions (native cross-fade & shared title morph) ──────── */
+
+::view-transition-old(root) {
+  animation: v2-vt-out var(--v2-dur-exit-med) var(--v2-ease-exit) both;
+}
+
+::view-transition-new(root) {
+  animation: v2-vt-in var(--v2-dur-med) var(--v2-ease-enter) both;
+}
+
+::view-transition-old(btw-page-title),
+::view-transition-new(btw-page-title) {
+  animation-duration: var(--v2-dur-med);
+  animation-timing-function: var(--v2-ease-enter);
+}
+
+@keyframes v2-vt-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes v2-vt-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.v2-vt-active-title {
+  view-transition-name: btw-page-title;
+}
+
+/* ─── Micro Press Feedback (120ms transform) ─────────────────────────── */
+
+.ui-btn:active:not(:disabled),
+.v2-rail-item:active,
+.v2-sensor-btn:active {
+  transform: scale(0.985);
+}
+
+.v2-bottom-btn:active {
+  transform: scale(0.96);
+}
+
+.v2-bottom-btn {
+  transition:
+    transform var(--v2-dur-fast) var(--v2-ease-enter),
+    background var(--v2-dur-fast) var(--v2-ease-enter),
+    color var(--v2-dur-fast) var(--v2-ease-enter);
+}
+
+/* ─── Modals, Command Palette, Tour & Dialogs (fade + scale .98 -> 1) ─ */
+
+.v2-modal-backdrop {
+  opacity: 1;
+  transition:
+    opacity var(--v2-dur-med) var(--v2-ease-enter),
+    display var(--v2-dur-exit-med) allow-discrete,
+    overlay var(--v2-dur-exit-med) allow-discrete;
+  animation: v2-fade-in var(--v2-dur-med) var(--v2-ease-enter) both;
+}
+
+@starting-style {
+  .v2-modal-backdrop {
+    opacity: 0;
+  }
+}
+
+.v2-modal {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  transition:
+    transform var(--v2-dur-med) var(--v2-ease-enter),
+    opacity var(--v2-dur-med) var(--v2-ease-enter);
+  animation: v2-modal-enter var(--v2-dur-med) var(--v2-ease-enter) both;
+}
+
+@keyframes v2-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes v2-modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Bottom "More" sheet on phones slides up from bottom */
+@media (max-width: 860px) {
+  .v2-sheet-modal {
+    animation: v2-sheet-up var(--v2-dur-slow) var(--v2-ease-enter) both;
+  }
+}
+
+@keyframes v2-sheet-up {
+  from {
+    opacity: 0.92;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Right Panel Slide-in (desktop/tablet right, phone bottom sheet) ── */
+
+.v2-right {
+  animation: v2-right-enter var(--v2-dur-slow) var(--v2-ease-enter) both;
+  will-change: transform, opacity;
+}
+
+.v2-right-backdrop.open {
+  animation: v2-fade-in var(--v2-dur-med) var(--v2-ease-enter) both;
+}
+
+.v2-right.is-dragging {
+  animation: none;
+  transition: none;
+}
+
+@keyframes v2-right-enter {
+  from {
+    opacity: 0.6;
+    transform: translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 860px) {
+  .v2-right {
+    animation: v2-sheet-up var(--v2-dur-slow) var(--v2-ease-enter) both;
+    touch-action: pan-y;
+  }
+
+  .v2-sheet-handle {
+    cursor: grab;
+    touch-action: none;
+    padding: 12px 0 6px;
+  }
+}
+
+/* ─── Toast Enter ────────────────────────────────────────────────────── */
+
+.v2-toast {
+  animation: v2-toast-in var(--v2-dur-med) var(--v2-ease-enter) both;
+}
+
+@keyframes v2-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* ─── Incident Ribbon Motion: Hatch Wipe & Case-Closed Sweep ────────── */
+
+.ui-ribbon-tick {
+  overflow: hidden;
+}
+
+/* Temporary hatch-wipe overlay when a blind event becomes visible */
+.ui-ribbon-hatch-wipe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--v2-hatch-bg);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--v2-hatch-fg) 0px,
+    var(--v2-hatch-fg) 2px,
+    transparent 2px,
+    transparent 5px
+  );
+  animation: v2-hatch-wipe 420ms var(--v2-ease-enter) forwards;
+}
+
+@keyframes v2-hatch-wipe {
+  from {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+    opacity: 0;
+  }
+}
+
+/* Single green sweep across the 27 ticks when INC-2026-0419 is closed */
+.ui-ribbon-track.is-sweeping .ui-ribbon-tick.is-contained {
+  animation: v2-close-sweep 380ms var(--v2-ease-enter) both;
+  animation-delay: calc(var(--tick-idx, 0) * 18ms);
+}
+
+@keyframes v2-close-sweep {
+  from {
+    clip-path: inset(100% 0 0 0);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 0.96;
+  }
+}
+
+/* Subtle drop-in for newly revealed events */
+.ui-ribbon-tick.is-new {
+  animation: v2-tick-drop var(--v2-dur-med) var(--v2-ease-enter) both;
+}
+
+@keyframes v2-tick-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Launch Sequence (once/session, <= 1.2s, skippable) ────────────── */
+
+.v2-launch {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: var(--v2-canvas);
+  color: var(--v2-text-primary);
+  cursor: pointer;
+  animation: v2-launch-backdrop 1150ms var(--v2-ease-enter) forwards;
+}
+
+.v2-launch-stage {
+  width: min(620px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: v2-launch-glide 1150ms var(--v2-ease-enter) forwards;
+  will-change: transform, opacity;
+}
+
+.v2-launch-title {
+  font-family: var(--v2-font-serif);
+  font-size: var(--v2-text-lg);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--v2-text-primary);
+}
+
+.v2-launch-track {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(27, minmax(0, 1fr));
+  gap: 3px;
+  padding: 6px;
+  border-radius: var(--v2-radius-panel);
+  border: 1px solid var(--v2-border-default);
+  background: var(--v2-inset);
+  height: 44px;
+}
+
+.v2-launch-tick {
+  border-radius: 3px;
+  background: var(--v2-border-default);
+  transform-origin: bottom center;
+  opacity: 0;
+  transform: scaleY(0.15);
+  animation: v2-launch-tick-draw 240ms var(--v2-ease-enter) forwards;
+  animation-delay: calc(var(--tick-idx, 0) * 16ms);
+}
+
+.v2-launch-tick.sev-low { background: var(--v2-defender-border); }
+.v2-launch-tick.sev-medium { background: var(--v2-warn); opacity: 0.72; }
+.v2-launch-tick.sev-high { background: var(--v2-warn); }
+.v2-launch-tick.sev-critical { background: var(--v2-attacker); }
+
+.v2-launch-tick.is-blind {
+  background-color: var(--v2-hatch-bg);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--v2-hatch-fg) 0px,
+    var(--v2-hatch-fg) 2px,
+    transparent 2px,
+    transparent 5px
+  );
+  border: 1px solid var(--v2-attacker-border);
+  animation: v2-launch-hatch-in 260ms var(--v2-ease-enter) forwards;
+  animation-delay: calc(var(--tick-idx, 0) * 16ms + 120ms);
+}
+
+.v2-launch-hint {
+  font-size: var(--v2-text-xs);
+  color: var(--v2-text-muted);
+}
+
+@keyframes v2-launch-tick-draw {
+  from {
+    opacity: 0;
+    transform: scaleY(0.15);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes v2-launch-hatch-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.95);
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* After ticks draw (~680ms), glide ribbon toward header and fade canvas away */
+@keyframes v2-launch-glide {
+  0%, 60% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-38vh) scale(0.56);
+    opacity: 0;
+  }
+}
+
+@keyframes v2-launch-backdrop {
+  0%, 68% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ─── Strict Reduced Motion (opacity only, no autoplay or transforms) ─ */
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-launch,
+  .v2-launch-stage,
+  .v2-launch-tick,
+  .ui-ribbon-hatch-wipe,
+  .ui-ribbon-track.is-sweeping .ui-ribbon-tick.is-contained,
+  .ui-ribbon-tick.is-new {
+    animation: none !important;
+    transition: opacity 120ms ease !important;
+  }
+
+  .v2-modal,
+  .v2-right,
+  .v2-toast,
+  .v2-sheet-modal {
+    animation: v2-fade-in 120ms ease both !important;
+    transform: none !important;
+  }
+
+  .ui-btn:active:not(:disabled),
+  .v2-rail-item:active,
+  .v2-sensor-btn:active,
+  .v2-bottom-btn:active {
+    transform: none !important;
+  }
+}

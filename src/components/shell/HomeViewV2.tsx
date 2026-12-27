@@ -51,7 +51,7 @@ export function HomeViewV2({
           <Badge tone="neutral">Simulated</Badge>
         </div>
 
-        <h1 id="home-title" className="v2-home-title">
+        <h1 id="home-title" className="v2-home-title v2-vt-active-title">
           Operation Quiet Ledger
         </h1>
 

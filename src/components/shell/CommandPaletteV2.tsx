@@ -16,6 +16,7 @@ import { STATIC_IOC_INSPECTORS, type InspectorItem } from '../../utils/iocs';
 import { SIEM_LOGS } from '../../data/incidentData';
 import type { ThemeChoice } from '../../hooks/useTheme';
 import { Badge, Button } from '../ui';
+import { useFocusRestore } from '../../utils/motion';
 
 interface PaletteEntry {
   id: string;
@@ -35,6 +36,7 @@ interface CommandPaletteV2Props {
   onOpenAi: () => void;
   onOpenMission: () => void;
   onStartTour: () => void;
+  onReplayLaunch: () => void;
   onOpenShortcuts: () => void;
   onThemeChange: (t: ThemeChoice) => void;
 }
@@ -49,9 +51,11 @@ export function CommandPaletteV2({
   onOpenAi,
   onOpenMission,
   onStartTour,
+  onReplayLaunch,
   onOpenShortcuts,
   onThemeChange,
 }: CommandPaletteV2Props) {
+  useFocusRestore(open);
   const [query, setQuery] = useState('');
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -61,6 +65,7 @@ export function CommandPaletteV2({
       { id: 'act-ai', group: 'Actions', label: 'Ask Sentinel AI', hint: 'Open context-aware AI side panel', run: onOpenAi },
       { id: 'act-mission', group: 'Actions', label: 'Open Hunt Quiz (INC-2026-0419)', hint: 'Verify 3 case IOCs', run: onOpenMission },
       { id: 'act-tour', group: 'Actions', label: 'Replay 4-step tour', hint: 'Walk through the Evidence Ledger shell', run: onStartTour },
+      { id: 'act-launch', group: 'Actions', label: 'Replay launch ribbon', hint: 'Play the 1.15s Incident Ribbon intro', run: onReplayLaunch },
       { id: 'act-keys', group: 'Actions', label: 'Keyboard shortcuts', hint: 'Show ? shortcut reference', run: onOpenShortcuts },
       { id: 'act-light', group: 'Actions', label: 'Theme: Light', hint: 'Switch to editorial light mode', run: () => onThemeChange('light') },
       { id: 'act-dark', group: 'Actions', label: 'Theme: Dark', hint: 'Switch to true-black dark mode', run: () => onThemeChange('dark') },
@@ -117,6 +122,7 @@ export function CommandPaletteV2({
     onOpenAi,
     onOpenMission,
     onOpenShortcuts,
+    onReplayLaunch,
     onSelectArea,
     onSelectView,
     onStartTour,

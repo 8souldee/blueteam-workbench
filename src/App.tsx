@@ -25,8 +25,10 @@ import { RightPanel } from './components/shell/RightPanel';
 import { CommandPaletteV2 } from './components/shell/CommandPaletteV2';
 import { ShortcutsDialog } from './components/shell/ShortcutsDialog';
 import { TourOverlay } from './components/shell/TourOverlay';
+import { LaunchSequence } from './components/shell/LaunchSequence';
 import { Badge, Button, SegmentedControl } from './components/ui';
 import type { RibbonEvent } from './components/ui/IncidentRibbon';
+import { prefersReducedMotion, withViewTransition } from './utils/motion';
 
 import {
   formatHashForView,
@@ -52,6 +54,7 @@ import {
 const MISSION_KEY = 'btw_mission_state_v1';
 const PINNED_KEY = 'btw_pinned_v2';
 const TOUR_KEY = 'btw_tour_done_v2';
+const LAUNCH_KEY = 'btw_launch_done_v2';
 
 function loadMissionState(): { solved: Record<string, boolean>; values: Record<string, string> } {
   try {
@@ -93,6 +96,14 @@ export function App() {
   const [view, setView] = useState<ViewId>(initialRoute.view);
   const [area, setArea] = useState<AreaId>(initialRoute.area);
 
+  const [launchOpen, setLaunchOpen] = useState(() => {
+    if (typeof window === 'undefined' || initialRoute.isStyleguide || prefersReducedMotion()) return false;
+    try {
+      return window.sessionStorage.getItem(LAUNCH_KEY) !== '1';
+    } catch {
+      return false;
+    }
+  });
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -181,28 +192,45 @@ export function App() {
     }
   }, []);
 
+  const closeLaunch = useCallback(() => {
+    setLaunchOpen(false);
+    try {
+      window.sessionStorage.setItem(LAUNCH_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
   // Close top-most overlay layer first (used by Esc and Back button)
   const closeTopLayer = useCallback((): boolean => {
+    if (launchOpen) { closeLaunch(); return true; }
     if (paletteOpen) { setPaletteOpen(false); return true; }
     if (shortcutsOpen) { setShortcutsOpen(false); return true; }
     if (tourOpen) { closeTour(); return true; }
     if (moreOpen) { setMoreOpen(false); return true; }
     if (rightOpen && window.innerWidth < 1180) { setRightOpen(false); return true; }
     return false;
-  }, [closeTour, moreOpen, paletteOpen, rightOpen, shortcutsOpen, tourOpen]);
+  }, [closeLaunch, closeTour, launchOpen, moreOpen, paletteOpen, rightOpen, shortcutsOpen, tourOpen]);
 
   // Sync hash routing (including browser Back)
+  const skipHashRef = useRef<string | null>(null);
   useEffect(() => {
     const onHash = () => {
-      const parsed = parseHashRoute(window.location.hash);
-      setIsStyleguide(parsed.isStyleguide);
-      if (parsed.openAiPanel) {
-        setRightTab('ai');
-        setRightOpen(true);
+      if (skipHashRef.current && window.location.hash === skipHashRef.current) {
+        skipHashRef.current = null;
         return;
       }
-      setArea(parsed.area);
-      setView(parsed.view);
+      const parsed = parseHashRoute(window.location.hash);
+      withViewTransition(() => {
+        setIsStyleguide(parsed.isStyleguide);
+        if (parsed.openAiPanel) {
+          setRightTab('ai');
+          setRightOpen(true);
+          return;
+        }
+        setArea(parsed.area);
+        setView(parsed.view);
+      });
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -215,11 +243,14 @@ export function App() {
       return;
     }
     const nextArea = VIEW_TO_AREA[nextView];
-    setIsStyleguide(false);
-    setArea(nextArea);
-    setView(nextView);
+    withViewTransition(() => {
+      setIsStyleguide(false);
+      setArea(nextArea);
+      setView(nextView);
+    });
     const nextHash = formatHashForView(nextView);
     if (window.location.hash !== nextHash) {
+      skipHashRef.current = nextHash;
       window.location.hash = nextHash;
     }
   }, []);
@@ -515,6 +546,7 @@ export function App() {
         onOpenAi={() => { setRightTab('ai'); setRightOpen(true); }}
         onOpenMission={() => { setRightTab('mission'); setRightOpen(true); }}
         onStartTour={() => { setTourStep(0); setTourOpen(true); }}
+        onReplayLaunch={() => setLaunchOpen(true)}
         onOpenShortcuts={() => setShortcutsOpen(true)}
         onThemeChange={setTheme}
       />
@@ -522,10 +554,16 @@ export function App() {
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
       <TourOverlay
-        open={tourOpen}
+        open={tourOpen && !launchOpen}
         step={tourStep}
         onStep={setTourStep}
         onClose={closeTour}
+      />
+
+      <LaunchSequence
+        active={launchOpen}
+        events={ribbonEvents}
+        onDone={closeLaunch}
       />
 
       {toast && (

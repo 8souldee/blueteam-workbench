@@ -11,6 +11,7 @@ import {
 import { AREAS, type AreaId } from '../../config/navigation';
 import { Button, ThemeSwitch } from '../ui';
 import type { ThemeChoice } from '../../hooks/useTheme';
+import { useFocusRestore } from '../../utils/motion';
 
 interface AppRailProps {
   activeArea: AreaId;
@@ -45,6 +46,7 @@ export function AppRail({
   onStartTour,
   onThemeChange,
 }: AppRailProps) {
+  useFocusRestore(moreOpen);
   return (
     <>
       {/* Desktop collapsible navigation rail */}
@@ -157,7 +159,7 @@ export function AppRail({
           aria-label="More areas and actions"
         >
           <div
-            className="v2-modal"
+            className="v2-modal v2-sheet-modal"
             style={{
               width: '100%',
               borderBottomLeftRadius: 0,

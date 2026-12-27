@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { Button, Kbd } from '../ui';
+import { useFocusRestore } from '../../utils/motion';
 
 const SHORTCUTS = [
   { keys: '⌘K / Ctrl+K', desc: 'Open command palette' },
@@ -16,6 +17,7 @@ const SHORTCUTS = [
 ];
 
 export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useFocusRestore(open);
   if (!open) return null;
   return (
     <div

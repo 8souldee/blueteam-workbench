@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { Badge, Button } from '../ui';
+import { useFocusRestore } from '../../utils/motion';
 
 const STEPS = [
   {
@@ -31,6 +32,7 @@ export function TourOverlay({
   onStep: (next: number) => void;
   onClose: () => void;
 }) {
+  useFocusRestore(open);
   if (!open) return null;
   const current = STEPS[Math.max(0, Math.min(STEPS.length - 1, step))];
   const isLast = step >= STEPS.length - 1;
