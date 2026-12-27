@@ -21,6 +21,8 @@ import { DeceptionLabView } from './components/DeceptionLabView';
 import { WarRoomView } from './components/WarRoomView';
 import { LiveBrainView } from './components/LiveBrainView';
 import { CommandPalette } from './components/CommandPalette';
+import { StyleguideView } from './components/StyleguideView';
+import { applyTheme, loadThemeChoice } from './hooks/useTheme';
 import { MISSION_OBJECTIVES } from './data/missionConfig';
 
 const STORAGE_KEY = 'btw_mission_state_v1';
@@ -38,6 +40,7 @@ function loadMissionState(): { solved: Record<string, boolean>; values: Record<s
 
 export function App() {
   const [view, setView] = useState<ViewId>('overview');
+  const [hash, setHash] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''));
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [missionOpen, setMissionOpen] = useState(() =>
@@ -52,6 +55,13 @@ export function App() {
   );
   const [chefIncoming, setChefIncoming] = useState<{ value: string; hint?: string; nonce: number } | null>(null);
   const [aiIncoming, setAiIncoming] = useState<{ text: string; nonce: number } | null>(null);
+
+  useEffect(() => {
+    applyTheme(loadThemeChoice());
+    const onHash = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   const solvedCount = MISSION_OBJECTIVES.filter((m) => solved[m.id]).length;
   const incidentResolved = solvedCount === MISSION_OBJECTIVES.length;
@@ -113,6 +123,16 @@ export function App() {
       /* ignore */
     }
   };
+
+  if (hash === '#/styleguide') {
+    return (
+      <StyleguideView
+        onExit={() => {
+          window.location.hash = '';
+        }}
+      />
+    );
+  }
 
   return (
     <div className="app-shell">

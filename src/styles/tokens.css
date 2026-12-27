@@ -1,0 +1,169 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   BlueTeam Workbench v2 — "The Evidence Ledger" Design Tokens
+   Light, Dark, and System themes. Every text/accent pair passes WCAG AA.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core surfaces */
+  --v2-canvas: #000000;
+  --v2-rail: #05070A;
+  --v2-surface: #0A0E14;
+  --v2-hover: #161F2D;
+  --v2-inset: #05080D;
+
+  /* Borders */
+  --v2-border-subtle: #182230;
+  --v2-border-default: #253348;
+  --v2-border-strong: #56708F;
+
+  /* Text */
+  --v2-text-primary: #EAF0F7;
+  --v2-text-secondary: #A8BBD0;
+  --v2-text-muted: #8497B0;
+  --v2-text-inverse: #05070A;
+
+  /* Semantic accents (color carries meaning only) */
+  --v2-defender: #4DD4EC;
+  --v2-defender-tint: rgba(77, 212, 236, 0.12);
+  --v2-defender-border: rgba(77, 212, 236, 0.38);
+
+  --v2-attacker: #FF6681;
+  --v2-attacker-tint: rgba(255, 102, 129, 0.13);
+  --v2-attacker-border: rgba(255, 102, 129, 0.4);
+
+  --v2-ok: #35D98A;
+  --v2-ok-tint: rgba(53, 217, 138, 0.12);
+  --v2-ok-border: rgba(53, 217, 138, 0.38);
+
+  --v2-warn: #FFB020;
+  --v2-warn-tint: rgba(255, 176, 32, 0.13);
+  --v2-warn-border: rgba(255, 176, 32, 0.4);
+
+  /* Hatch stripe for blind-spot ribbon events */
+  --v2-hatch-fg: rgba(255, 102, 129, 0.42);
+  --v2-hatch-bg: rgba(255, 102, 129, 0.1);
+
+  /* Chart-only series tokens (never used as chrome accents) */
+  --v2-series-1: #4DD4EC;
+  --v2-series-2: #FF6681;
+  --v2-series-3: #FFB020;
+  --v2-series-4: #35D98A;
+  --v2-series-5: #38BDF8;
+  --v2-series-6: #FF8A5B;
+
+  /* Dark theme uses surface steps and borders, no shadows */
+  --v2-shadow-float: none;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Core surfaces */
+  --v2-canvas: #F5F7F9;
+  --v2-rail: #ECEFF3;
+  --v2-surface: #FFFFFF;
+  --v2-hover: #E7ECF2;
+  --v2-inset: #F1F4F8;
+
+  /* Borders */
+  --v2-border-subtle: #E1E6ED;
+  --v2-border-default: #CBD3DE;
+  --v2-border-strong: #7A8699;
+
+  /* Text */
+  --v2-text-primary: #111722;
+  --v2-text-secondary: #3E4859;
+  --v2-text-muted: #566073;
+  --v2-text-inverse: #FFFFFF;
+
+  /* Semantic accents */
+  --v2-defender: #00647A;
+  --v2-defender-tint: rgba(0, 100, 122, 0.09);
+  --v2-defender-border: rgba(0, 100, 122, 0.34);
+
+  --v2-attacker: #B4163C;
+  --v2-attacker-tint: rgba(180, 22, 60, 0.08);
+  --v2-attacker-border: rgba(180, 22, 60, 0.32);
+
+  --v2-ok: #0A663B;
+  --v2-ok-tint: rgba(10, 102, 59, 0.09);
+  --v2-ok-border: rgba(10, 102, 59, 0.32);
+
+  --v2-warn: #854D00;
+  --v2-warn-tint: rgba(133, 77, 0, 0.09);
+  --v2-warn-border: rgba(133, 77, 0, 0.32);
+
+  /* Hatch stripe for blind-spot ribbon events */
+  --v2-hatch-fg: rgba(180, 22, 60, 0.32);
+  --v2-hatch-bg: rgba(180, 22, 60, 0.07);
+
+  /* Chart-only series tokens */
+  --v2-series-1: #00647A;
+  --v2-series-2: #B4163C;
+  --v2-series-3: #854D00;
+  --v2-series-4: #0A663B;
+  --v2-series-5: #0369A1;
+  --v2-series-6: #B44418;
+
+  /* Light theme uses soft shadow on floating layers only */
+  --v2-shadow-float: 0 8px 28px rgba(17, 23, 34, 0.08), 0 1px 3px rgba(17, 23, 34, 0.05);
+}
+
+/* Shared layout, type, radius & motion tokens */
+:root {
+  --v2-font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --v2-font-serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --v2-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Strict type scale (min 12px) */
+  --v2-text-xs: 12px;
+  --v2-text-sm: 13px;
+  --v2-text-base: 14px;
+  --v2-text-md: 16px;
+  --v2-text-lg: 20px;
+  --v2-text-xl: 28px;
+  --v2-text-2xl: 36px;
+
+  /* 4px spacing grid */
+  --v2-sp-1: 4px;
+  --v2-sp-2: 8px;
+  --v2-sp-3: 12px;
+  --v2-sp-4: 16px;
+  --v2-sp-5: 20px;
+  --v2-sp-6: 24px;
+  --v2-sp-8: 32px;
+  --v2-sp-10: 40px;
+  --v2-sp-12: 48px;
+
+  /* Radius by role */
+  --v2-radius-control: 6px;
+  --v2-radius-panel: 10px;
+  --v2-radius-sheet: 16px;
+
+  /* Motion */
+  --v2-dur-fast: 120ms;
+  --v2-dur-med: 200ms;
+  --v2-dur-slow: 320ms;
+  --v2-dur-exit-fast: 84ms;
+  --v2-dur-exit-med: 140ms;
+  --v2-dur-exit-slow: 224ms;
+  --v2-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --v2-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Reading width */
+  --v2-measure: 72ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --v2-dur-fast: 1ms;
+    --v2-dur-med: 1ms;
+    --v2-dur-slow: 1ms;
+    --v2-dur-exit-fast: 1ms;
+    --v2-dur-exit-med: 1ms;
+    --v2-dur-exit-slow: 1ms;
+  }
+}
