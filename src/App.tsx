@@ -15,7 +15,7 @@ import { OsintHubView } from './components/OsintHubView';
 import { SupplyChainAsmView } from './components/SupplyChainAsmView';
 import { DeceptionLabView } from './components/DeceptionLabView';
 import { WarRoomView } from './components/WarRoomView';
-import { LiveBrainView } from './components/LiveBrainView';
+import { BrainViewV2 } from './components/brain/BrainViewV2';
 import { StyleguideView } from './components/StyleguideView';
 
 import { ShellHeader } from './components/shell/ShellHeader';
@@ -496,7 +496,12 @@ export function App() {
 
             {view !== 'overview' && (
               <div className="v2-legacy-host">
-                {view === 'brain' && <LiveBrainView onSendToAi={handleSendToAi} />}
+                {view === 'brain' && (
+                  <BrainViewV2
+                    onSendToAi={handleSendToAi}
+                    onInspectEventId={handleInspectLogId}
+                  />
+                )}
                 {view === 'killchain' && <KillChainView onNavigate={navigateView} />}
                 {view === 'siem' && <SiemConsoleView onSendToChef={handleSendToChef} />}
                 {view === 'dfir' && <DfirLabView incomingPayload={chefIncoming} />}

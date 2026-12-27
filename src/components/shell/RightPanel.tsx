@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import {
   X,
   Pin,
@@ -14,11 +14,17 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { RightTab } from '../../config/navigation';
+import {
+  AI_DEFAULT_MODEL,
+  AI_MODELS,
+  AI_STORE_FLAG,
+  streamGeminiInteraction,
+} from '../../config/aiModels';
 import type { InspectorItem } from '../../utils/iocs';
 import { isLocalServerLikely } from '../../utils/iocs';
 import { useFocusRestore } from '../../utils/motion';
 import { MISSION_OBJECTIVES } from '../../data/missionConfig';
-import { Badge, Button, EmptyState, Input, Notice, SegmentedControl } from '../ui';
+import { Badge, Button, EmptyState, Input, Notice, Select, SegmentedControl } from '../ui';
 import { SafeMarkdown } from '../ui/SafeMarkdown';
 
 interface ChatEntry {
@@ -111,11 +117,15 @@ export function RightPanel({
   onChangeValue,
   onSubmitObjective,
   onResetMission,
+  aiPromptSeed,
 }: RightPanelProps) {
   const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState<Record<string, { ok: boolean; msg: string }>>({});
   const [showHint, setShowHint] = useState<Record<string, boolean>>({});
   const [aiInput, setAiInput] = useState('');
+  const [model, setModel] = useState<string>(AI_DEFAULT_MODEL);
+  const [apiKey, setApiKey] = useState(''); // RAM only — never stored or logged
+  const [streaming, setStreaming] = useState(false);
   const [messages, setMessages] = useState<ChatEntry[]>([
     {
       id: 'init-1',
@@ -129,6 +139,12 @@ export function RightPanel({
   const dragStartRef = useRef<{ y: number; t: number } | null>(null);
 
   useFocusRestore(open);
+
+  useEffect(() => {
+    if (aiPromptSeed?.text) {
+      setAiInput(aiPromptSeed.text);
+    }
+  }, [aiPromptSeed]);
 
   const onHandlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (window.innerWidth > 860) return;
@@ -170,16 +186,61 @@ export function RightPanel({
     setTimeout(() => setCopied(false), 1400);
   };
 
-  const askAi = (question: string) => {
+  const askAi = async (question: string) => {
     const trimmed = question.trim();
-    if (!trimmed) return;
-    const reply = generateOfflineReply(trimmed, item);
+    if (!trimmed || streaming) return;
+    const userMsgId = `u-${Date.now()}`;
+    const replyMsgId = `a-${Date.now() + 1}`;
+    setAiInput('');
+
+    if (!apiKey.trim()) {
+      const reply = generateOfflineReply(trimmed, item);
+      setMessages((prev) => [
+        ...prev,
+        { id: userMsgId, role: 'user', source: 'Analyst', text: trimmed },
+        { id: replyMsgId, role: 'assistant', source: 'Offline rules · Simulated', text: reply },
+      ]);
+      return;
+    }
+
+    setStreaming(true);
     setMessages((prev) => [
       ...prev,
-      { id: `u-${Date.now()}`, role: 'user', source: 'Analyst', text: trimmed },
-      { id: `a-${Date.now() + 1}`, role: 'assistant', source: 'Offline rules · Simulated', text: reply },
+      { id: userMsgId, role: 'user', source: 'Analyst', text: trimmed },
+      { id: replyMsgId, role: 'assistant', source: `${model} · store:${String(AI_STORE_FLAG)}`, text: 'Streaming response...' },
     ]);
-    setAiInput('');
+
+    try {
+      const ctx = item
+        ? `ID: ${item.id}\nTitle: ${item.title}\nSource: ${item.source}\nMITRE: ${item.mitre ?? 'n/a'}\nRaw: ${item.raw}`
+        : undefined;
+      await streamGeminiInteraction({
+        apiKey: apiKey.trim(),
+        model,
+        prompt: trimmed,
+        context: ctx,
+        onChunk: (partial) => {
+          setMessages((prev) =>
+            prev.map((m) => (m.id === replyMsgId ? { ...m, text: partial } : m))
+          );
+        },
+      });
+    } catch (err) {
+      const fallback = generateOfflineReply(trimmed, item);
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === replyMsgId
+            ? {
+                ...m,
+                source: 'Offline fallback · Simulated',
+                text: `Live Gemini call failed (${err instanceof Error ? err.message : 'network error'}). Falling back to offline rules:\n\n${fallback}`,
+              }
+            : m
+        )
+      );
+    } finally {
+      setStreaming(false);
+    }
   };
 
   return (
@@ -325,11 +386,47 @@ export function RightPanel({
           {/* ── SENTINEL AI PANEL ── */}
           {tab === 'ai' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, flex: 1 }}>
-              <Notice tone={hasServer ? 'defender' : 'neutral'} title={hasServer ? 'Context-aware assistant' : 'Offline rules · Needs local server'}>
-                {hasServer
-                  ? 'Full streaming Gemini engine (store: false) connects in Phase 4. Currently using deterministic offline rules.'
-                  : 'Running offline (no Python server detected). Answers below use deterministic local rules and cite INC-2026-0419.'}
+              <Notice
+                tone={apiKey.trim() ? 'ok' : hasServer ? 'defender' : 'neutral'}
+                title={
+                  apiKey.trim()
+                    ? `Live streaming ready (${model} · store: false)`
+                    : hasServer
+                      ? 'Offline rules · Enter key for live streaming'
+                      : 'Offline rules · Simulated'
+                }
+              >
+                {apiKey.trim()
+                  ? 'API key stays in RAM only (never stored or logged). Logs are sent as untrusted data.'
+                  : 'Answers use deterministic local rules citing INC-2026-0419. Optional Gemini key runs in RAM only with store: false.'}
               </Notice>
+
+              <div className="ui-field">
+                <label className="v2-label" htmlFor="ai-model-select">Model</label>
+                <Select
+                  id="ai-model-select"
+                  value={model}
+                  onChange={(e) => setModel(e.target.value)}
+                >
+                  {AI_MODELS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.id === AI_DEFAULT_MODEL ? `${m.label} (default)` : m.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+
+              <div className="ui-field">
+                <label className="v2-label" htmlFor="ai-key-input">Gemini API key (optional, RAM only)</label>
+                <Input
+                  id="ai-key-input"
+                  type="password"
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                  placeholder="Leave blank for offline rules"
+                  autoComplete="off"
+                />
+              </div>
 
               {item && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
