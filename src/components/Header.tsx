@@ -1,4 +1,4 @@
-import { Menu, ShieldAlert, ShieldCheck, Target, Clock, PanelRightOpen, PanelRightClose } from 'lucide-react';
+import { Menu, ShieldAlert, ShieldCheck, Target, Clock, PanelRightOpen, PanelRightClose, Search } from 'lucide-react';
 
 interface HeaderProps {
   incidentResolved: boolean;
@@ -7,6 +7,7 @@ interface HeaderProps {
   missionOpen: boolean;
   onToggleMission: () => void;
   onToggleMobileNav: () => void;
+  onOpenPalette: () => void;
 }
 
 function formatTimer(sec: number): string {
@@ -22,6 +23,7 @@ export function Header({
   missionOpen,
   onToggleMission,
   onToggleMobileNav,
+  onOpenPalette,
 }: HeaderProps) {
   return (
     <header className="app-header">
@@ -52,6 +54,16 @@ export function Header({
       </div>
 
       <div className="header-right">
+        <button
+          id="btn-open-palette"
+          className="btn btn-sm"
+          onClick={onOpenPalette}
+          title="Quick jump (Ctrl+K / Cmd+K)"
+        >
+          <Search size={13} className="text-cyan" />
+          <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>⌘K</span>
+        </button>
+
         <div className="header-stat" title="Active investigation timer">
           <Clock size={13} className="text-cyan" />
           <span>{formatTimer(elapsedSec)}</span>

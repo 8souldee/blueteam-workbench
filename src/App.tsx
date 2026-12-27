@@ -18,21 +18,60 @@ import { PentestWorkspaceView } from './components/PentestWorkspaceView';
 import { OsintHubView } from './components/OsintHubView';
 import { SupplyChainAsmView } from './components/SupplyChainAsmView';
 import { DeceptionLabView } from './components/DeceptionLabView';
+import { WarRoomView } from './components/WarRoomView';
+import { CommandPalette } from './components/CommandPalette';
 import { MISSION_OBJECTIVES } from './data/missionConfig';
+
+const STORAGE_KEY = 'btw_mission_state_v1';
+
+function loadMissionState(): { solved: Record<string, boolean>; values: Record<string, string> } {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { solved: {}, values: {} };
+    const parsed = JSON.parse(raw);
+    return { solved: parsed.solved ?? {}, values: parsed.values ?? {} };
+  } catch {
+    return { solved: {}, values: {} };
+  }
+}
 
 export function App() {
   const [view, setView] = useState<ViewId>('overview');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [missionOpen, setMissionOpen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1180 : true
   );
   const [elapsedSec, setElapsedSec] = useState(0);
-  const [solved, setSolved] = useState<Record<string, boolean>>({});
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [solved, setSolved] = useState<Record<string, boolean>>(() =>
+    typeof window !== 'undefined' ? loadMissionState().solved : {}
+  );
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    typeof window !== 'undefined' ? loadMissionState().values : {}
+  );
   const [chefIncoming, setChefIncoming] = useState<{ value: string; hint?: string; nonce: number } | null>(null);
 
   const solvedCount = MISSION_OBJECTIVES.filter((m) => solved[m.id]).length;
   const incidentResolved = solvedCount === MISSION_OBJECTIVES.length;
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ solved, values }));
+    } catch {
+      /* ignore quota / privacy mode errors */
+    }
+  }, [solved, values]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   useEffect(() => {
     if (incidentResolved) return;
@@ -61,6 +100,11 @@ export function App() {
     setSolved({});
     setValues({});
     setElapsedSec(0);
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
   };
 
   return (
@@ -72,6 +116,7 @@ export function App() {
         missionOpen={missionOpen}
         onToggleMission={() => setMissionOpen((v) => !v)}
         onToggleMobileNav={() => setMobileNavOpen((v) => !v)}
+        onOpenPalette={() => setPaletteOpen(true)}
       />
 
       <div className="app-body">
@@ -95,6 +140,7 @@ export function App() {
           {view === 'dfir' && <DfirLabView incomingPayload={chefIncoming} />}
           {view === 'hunt' && <ThreatHuntView />}
           {view === 'deception' && <DeceptionLabView />}
+          {view === 'warroom' && <WarRoomView />}
           {view === 'ai' && <AiEngineView />}
           {view === 'purple' && <PurpleBreachView />}
           {view === 'pentest' && <PentestWorkspaceView />}
@@ -117,6 +163,14 @@ export function App() {
           onReset={handleResetMission}
         />
       </div>
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={setView}
+        onOpenMission={() => setMissionOpen(true)}
+        onSendToChef={handleSendToChef}
+      />
     </div>
   );
 }

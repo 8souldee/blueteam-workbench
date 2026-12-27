@@ -107,6 +107,18 @@ class BackendSuiteTests(unittest.TestCase):
         self.assertIn("ip:198.51.100.42", pivots)
         self.assertNotIn("pid:9999", pivots)
 
+    def test_ir_runbook_creates_case_kit(self):
+        import tempfile
+        from ir_runbook import create_case_kit
+
+        with tempfile.TemporaryDirectory() as tmp:
+            res = create_case_kit("INC-TEST-01", Path(tmp))
+            case_dir = Path(res["case_dir"])
+            self.assertTrue((case_dir / "README.md").exists())
+            self.assertTrue((case_dir / "chain_of_custody.json").exists())
+            self.assertTrue((case_dir / "regulatory_notice_template.md").exists())
+            self.assertTrue((case_dir / "evidence").is_dir())
+
 
 if __name__ == "__main__":
     unittest.main()

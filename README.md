@@ -28,6 +28,7 @@ An AMOLED true-black, cross-device (laptop, tablet, mobile PWA) cybersecurity wo
 14. **Major OSINT & Breach-Metadata Hub** — 14 legal OSINT platform launchers (`crt.sh`, `ICANN RDAP`, `Shodan`, `Censys`, `URLScan`, `VirusTotal`, `AbuseIPDB`, `ThreatFox`, `HIBP`, `CISA KEV`, `NVD/OSV`) + `backend/osint_passive.py` (uses official breach metadata APIs only — zero dark-web or stolen dump scraping).
 15. **OSINT-to-Defense ASM & Supply-Chain Lab** — Maps passive OSINT signals to risk/fixes/detection rules, audits `package.json`/`requirements.txt` for risky install hooks & typosquats, scores CVE urgency with KEV + EPSS, and pairs with `backend/vuln_intel.py` (official `OSV.dev` batch CVE API & authorized HTTP header grader).
 16. **Active Deception, Auto-Correlator & Blast-Radius Lab** — Multi-signal alert correlation clustering raw SIEM + PCAP events into Incident Stories, harmless defensive **Canary / Tripwire Generator** (Nginx decoy route, synthetic `.env` bait, Linux `auditd` read rule — zero hack-back), and single-credential Blast-Radius Simulator + `backend/correlate_iocs.py`.
+17. **Crisis War-Room, Compliance Hub & `Ctrl+K` Command Palette** — Golden-hour IR runbook with SITREP export, live `NIST CSF 2.0` / `CIS v8` / `SOC 2` / `ISO 27001` / `CERT-In (India)` readiness gauges, personal cyber-hygiene checklist, `localStorage` mission persistence, global `Ctrl+K`/`Cmd+K` jump palette, and `backend/ir_runbook.py` case-kit generator.
 
 ## Footprint
 Under **1 MB** built (well below the 300 MB budget) with **zero external API keys required** to run.
@@ -52,6 +53,7 @@ npm run build    # outputs self-contained dist/index.html
 ```bash
 python3 backend/parse_logs.py
 python3 backend/correlate_iocs.py backend/sample_data/custom_app_logs.txt
+python3 backend/ir_runbook.py INC-2026-0419 /tmp/ir-cases
 python3 backend/triage_file.py backend/sample_data/custom_app_logs.txt
 python3 backend/audit_posture.py
 python3 backend/vuln_intel.py typosquat reqeusts lodahs crossenv
