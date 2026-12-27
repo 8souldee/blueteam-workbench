@@ -26,6 +26,7 @@ An AMOLED true-black, cross-device (laptop, tablet, mobile PWA) cybersecurity wo
 12. **Threat Hunt, Email Forensics & FIM Suite** — Bulk SSH/Nginx/app log anomaly hunter, raw `.eml` header spoofing & SPF/DKIM/DMARC analyzer, SHA-256 config drift/tamper diffing, IOC defang/refang + live regex tester, and downloadable forensic case bundle (`.md`).
 13. **Authorized Pentest & Reporting Workspace** — Interactive PTES + OWASP WSTG/API checklist (`TODO`/`PASS`/`FINDING`/`N/A`), Scope Allowlist Manager, and Finding & Retest report builder exporting Markdown reports.
 14. **Major OSINT & Breach-Metadata Hub** — 14 legal OSINT platform launchers (`crt.sh`, `ICANN RDAP`, `Shodan`, `Censys`, `URLScan`, `VirusTotal`, `AbuseIPDB`, `ThreatFox`, `HIBP`, `CISA KEV`, `NVD/OSV`) + `backend/osint_passive.py` (uses official breach metadata APIs only — zero dark-web or stolen dump scraping).
+15. **OSINT-to-Defense ASM & Supply-Chain Lab** — Maps passive OSINT signals to risk/fixes/detection rules, audits `package.json`/`requirements.txt` for risky install hooks & typosquats, scores CVE urgency with KEV + EPSS, and pairs with `backend/vuln_intel.py` (official `OSV.dev` batch CVE API & authorized HTTP header grader).
 
 ## Footprint
 Under **1 MB** built (well below the 300 MB budget) with **zero external API keys required** to run.
@@ -51,6 +52,9 @@ npm run build    # outputs self-contained dist/index.html
 python3 backend/parse_logs.py
 python3 backend/triage_file.py backend/sample_data/custom_app_logs.txt
 python3 backend/audit_posture.py
+python3 backend/vuln_intel.py typosquat reqeusts lodahs crossenv
+python3 backend/vuln_intel.py osv-req requirements.txt
+python3 backend/vuln_intel.py headers https://example.com
 python3 backend/osint_passive.py dns example.com
 python3 backend/osint_passive.py ct example.com
 python3 backend/osint_passive.py rdap example.com

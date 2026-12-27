@@ -81,6 +81,19 @@ class BackendSuiteTests(unittest.TestCase):
             if old is not None:
                 os.environ["HIBP_API_KEY"] = old
 
+    def test_vuln_intel_helpers(self):
+        from vuln_intel import check_typosquats, grade_headers, parse_requirements
+
+        alerts = check_typosquats(["requests", "reqeusts", "lodahs"])
+        names = [a["package"] for a in alerts]
+        self.assertIn("reqeusts", names)
+        self.assertIn("lodahs", names)
+        self.assertNotIn("requests", names)
+        reqs = parse_requirements("# comment\nrequests==2.32.0\nflask>=3.0\n")
+        self.assertEqual(len(reqs), 1)
+        g = grade_headers({"Access-Control-Allow-Origin": "*"})
+        self.assertEqual(g["grade"], "F")
+
 
 if __name__ == "__main__":
     unittest.main()

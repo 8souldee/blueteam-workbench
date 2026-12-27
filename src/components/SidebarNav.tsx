@@ -15,6 +15,7 @@ import {
   SearchCode,
   ClipboardCheck,
   Globe,
+  Layers,
 } from 'lucide-react';
 
 export type ViewId =
@@ -27,6 +28,7 @@ export type ViewId =
   | 'purple'
   | 'pentest'
   | 'osint'
+  | 'asm'
   | 'triage'
   | 'utils'
   | 'graph'
@@ -58,6 +60,7 @@ const ITEMS: Array<{
   { id: 'purple', label: 'Purple-Team & 2026', short: 'Purple', icon: Swords, badge: 'OPS', activeClass: 'active-coral' },
   { id: 'pentest', label: 'Pentest & Reports', short: 'PTES', icon: ClipboardCheck, badge: '17', activeClass: 'active-coral' },
   { id: 'osint', label: 'OSINT & Breach Hub', short: 'OSINT', icon: Globe, badge: '14', activeClass: 'active' },
+  { id: 'asm', label: 'ASM & Supply-Chain', short: 'ASM', icon: Layers, badge: 'KEV', activeClass: 'active-amber' },
   { id: 'triage', label: 'Universal Drop-Box', short: 'Triage', icon: FileSearch, badge: 'NEW', activeClass: 'active-emerald' },
   { id: 'utils', label: 'Crypto / JWT / Rules', short: 'Utils', icon: Wrench, badge: '7', activeClass: 'active' },
   { id: 'graph', label: 'Exposure Graph', short: 'Graph', icon: Network, activeClass: 'active-crimson' },
