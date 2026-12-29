@@ -8,15 +8,20 @@ services:
       - "127.0.0.1:8080:8080"
     environment:
       - BIND_HOST=0.0.0.0
+      - WORKBENCH_API_TOKEN=${WORKBENCH_API_TOKEN:-}
+      - WORKBENCH_DB_PATH=/data/blueteam_cases.sqlite3
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - HIBP_API_KEY=${HIBP_API_KEY:-}
+    volumes:
+      - blueteam_data:/data
     read_only: true
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
 
   # Full defensive appliance (~100-130 MB): adds real nmap, tcpdump, yara, dig, whois, openssl, sqlite, jq, bash
-  # Start with: docker compose --profile full up --build -d blueteam-full
+  # Start with: WORKBENCH_API_TOKEN=<token> docker compose --profile full up --build -d blueteam-full
   blueteam-full:
     profiles: ["full"]
     build:
@@ -28,8 +33,17 @@ services:
       - "127.0.0.1:8081:8080"
     environment:
       - BIND_HOST=0.0.0.0
+      - WORKBENCH_API_TOKEN=${WORKBENCH_API_TOKEN:-}
+      - WORKBENCH_DB_PATH=/data/blueteam_cases.sqlite3
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - HIBP_API_KEY=${HIBP_API_KEY:-}
+    volumes:
+      - blueteam_full_data:/data
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
+
+volumes:
+  blueteam_data:
+  blueteam_full_data:

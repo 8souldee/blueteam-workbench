@@ -162,7 +162,7 @@ Current Detection Coverage: ${coverage}% (${alerted} alerted, ${logged} logged, 
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       setPosture(await r.json());
     } catch {
-      setPostureErr('Live posture scan requires running backend/server.py locally (offline single-file mode has no OS access).');
+      setPostureErr('Needs local server: run backend/server.py locally to scan host posture (static/offline mode has no OS access).');
     } finally {
       setLoadingPosture(false);
     }
@@ -301,7 +301,7 @@ Current Detection Coverage: ${coverage}% (${alerted} alerted, ${logged} logged, 
           <div className="flex-between">
             <div>
               <h2 className="card-title" style={{ margin: 0 }}>Live Local System Security Posture Check</h2>
-              <p className="view-subtitle" style={{ margin: 0 }}>Calls `GET /api/posture` (read-only) on the host running `backend/server.py`.</p>
+              <p className="view-subtitle" style={{ margin: 0 }}>Calls <code>GET /api/posture</code> (read-only) on the host running <code>backend/server.py</code>.</p>
             </div>
             <button id="btn-run-posture" className="btn btn-emerald btn-sm" onClick={runLivePosture} disabled={loadingPosture}>
               <RefreshCw size={13} /> {loadingPosture ? 'Scanning...' : 'Scan Local Host'}

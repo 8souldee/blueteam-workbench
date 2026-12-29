@@ -11,12 +11,13 @@ RUN npm run build
 # Stage 2: Minimal Python stdlib runtime (non-root, well under 100 MB)
 FROM python:3.12-alpine AS runtime
 WORKDIR /app
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup && mkdir -p /data && chown appuser:appgroup /data
 COPY --from=builder /app/dist ./dist
 COPY backend ./backend
 USER appuser
 
 ENV BIND_HOST=0.0.0.0
+ENV WORKBENCH_DB_PATH=/data/blueteam_cases.sqlite3
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \

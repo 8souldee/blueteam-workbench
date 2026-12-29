@@ -18,13 +18,15 @@ WORKDIR /app
 RUN apk add --no-cache \
       bash curl jq openssl bind-tools whois sqlite \
       nmap nmap-scripts tcpdump yara \
-    && addgroup -S appgroup && adduser -S appuser -G appgroup
+    && addgroup -S appgroup && adduser -S appuser -G appgroup \
+    && mkdir -p /data && chown appuser:appgroup /data
 
 COPY --from=builder /app/dist ./dist
 COPY backend ./backend
 USER appuser
 
 ENV BIND_HOST=0.0.0.0
+ENV WORKBENCH_DB_PATH=/data/blueteam_cases.sqlite3
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
