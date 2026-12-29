@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ViewId } from './components/SidebarNav';
+import type { ViewId } from './config/navigation';
 import { KillChainView } from './components/KillChainView';
 import { SiemConsoleView } from './components/SiemConsoleView';
 import { DfirLabView } from './components/DfirLabView';
@@ -503,7 +503,12 @@ export function App() {
                   />
                 )}
                 {view === 'killchain' && <KillChainView onNavigate={navigateView} />}
-                {view === 'siem' && <SiemConsoleView onSendToChef={handleSendToChef} />}
+                {view === 'siem' && (
+                  <SiemConsoleView
+                    onSendToChef={handleSendToChef}
+                    onInspectEventId={handleInspectLogId}
+                  />
+                )}
                 {view === 'dfir' && <DfirLabView incomingPayload={chefIncoming} />}
                 {view === 'hunt' && <ThreatHuntView />}
                 {view === 'deception' && <DeceptionLabView />}

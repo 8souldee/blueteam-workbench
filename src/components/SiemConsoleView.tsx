@@ -5,12 +5,13 @@ import { parseCustomLogLine } from '../utils/logParser';
 
 interface SiemConsoleViewProps {
   onSendToChef: (payload: string, hint?: string) => void;
+  onInspectEventId?: (eventId: string) => void;
 }
 
 const FEED_KEYS: Array<SiemFeed | 'all'> = ['all', 'network', 'system', 'custom', 'cloud', 'memory'];
 const SEVERITIES: Array<SiemSeverity | 'ALL'> = ['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO'];
 
-export function SiemConsoleView({ onSendToChef }: SiemConsoleViewProps) {
+export function SiemConsoleView({ onSendToChef, onInspectEventId }: SiemConsoleViewProps) {
   const [feed, setFeed] = useState<SiemFeed | 'all'>('all');
   const [severity, setSeverity] = useState<SiemSeverity | 'ALL'>('ALL');
   const [query, setQuery] = useState('');
@@ -130,8 +131,8 @@ export function SiemConsoleView({ onSendToChef }: SiemConsoleViewProps) {
         </div>
       )}
 
-      <div className="table-wrap" style={{ maxHeight: 560 }}>
-        <table className="data-table">
+      <div className="table-wrap siem-table-wrap" style={{ maxHeight: 620 }}>
+        <table className="data-table siem-table">
           <thead>
             <tr>
               <th>ID / Time (UTC)</th>
@@ -149,6 +150,8 @@ export function SiemConsoleView({ onSendToChef }: SiemConsoleViewProps) {
               return (
                 <tr
                   key={log.id}
+                  onClick={() => onInspectEventId?.(log.id)}
+                  style={{ cursor: onInspectEventId ? 'pointer' : undefined }}
                   className={
                     log.severity === 'CRITICAL'
                       ? 'row-alert'
@@ -157,23 +160,23 @@ export function SiemConsoleView({ onSendToChef }: SiemConsoleViewProps) {
                         : ''
                   }
                 >
-                  <td className="mono" style={{ whiteSpace: 'nowrap', fontSize: 11 }}>
+                  <td className="mono siem-cell-id" style={{ whiteSpace: 'nowrap', fontSize: 12 }}>
                     <div style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{log.id}</div>
                     <div className="text-muted">{log.ts.replace('2026-12-26T', '')}</div>
                   </td>
-                  <td>
+                  <td className="siem-cell-feed">
                     <span className="badge" style={{ color: meta.color, borderColor: meta.color + '55' }}>
                       {meta.short}
                     </span>
                   </td>
-                  <td>
+                  <td className="siem-cell-sev">
                     <span className={`badge ${sevBadge(log.severity)}`}>{log.severity}</span>
                   </td>
-                  <td className="mono" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>
+                  <td className="mono siem-cell-host" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
                     <div style={{ color: 'var(--text-primary)' }}>{log.host}</div>
                     <div className="text-muted">{log.source}</div>
                   </td>
-                  <td style={{ minWidth: 200 }}>
+                  <td className="siem-cell-summary">
                     <div className="flex-between" style={{ marginBottom: 4, gap: 6 }}>
                       <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
                         {log.summary}
@@ -181,10 +184,13 @@ export function SiemConsoleView({ onSendToChef }: SiemConsoleViewProps) {
                       {log.chefPayload && (
                         <button
                           className="btn btn-sm btn-amber"
-                          style={{ padding: '2px 8px', fontSize: 11 }}
-                          onClick={() => onSendToChef(log.chefPayload!, log.chefHint)}
+                          style={{ padding: '4px 10px', fontSize: 12 }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSendToChef(log.chefPayload!, log.chefHint);
+                          }}
                         >
-                          Decode <ArrowUpRight size={11} />
+                          Decode <ArrowUpRight size={12} />
                         </button>
                       )}
                     </div>
@@ -193,10 +199,10 @@ export function SiemConsoleView({ onSendToChef }: SiemConsoleViewProps) {
                         className="code-block"
                         style={{
                           padding: '7px 9px',
-                          fontSize: 10.5,
-                          color: 'var(--emerald)',
-                          borderColor: 'var(--emerald-border)',
-                          background: 'rgba(0,230,118,0.04)',
+                          fontSize: 12,
+                          color: 'var(--v2-ok)',
+                          borderColor: 'var(--v2-ok-border)',
+                          background: 'var(--v2-ok-tint)',
                         }}
                       >
                         {JSON.stringify(parsed, null, 2)}
@@ -205,11 +211,12 @@ export function SiemConsoleView({ onSendToChef }: SiemConsoleViewProps) {
                       <div
                         className="mono"
                         style={{
-                          fontSize: 11,
-                          color: log.feed === 'custom' ? 'var(--amber)' : 'var(--text-secondary)',
-                          wordBreak: 'break-all',
-                          background: 'var(--v2-inset, #05080c)',
-                          padding: '5px 7px',
+                          fontSize: 12,
+                          color: log.feed === 'custom' ? 'var(--v2-warn)' : 'var(--text-secondary)',
+                          wordBreak: 'break-word',
+                          overflowWrap: 'anywhere',
+                          background: 'var(--v2-inset)',
+                          padding: '6px 8px',
                           borderRadius: 6,
                           border: '1px solid var(--border-subtle)',
                         }}

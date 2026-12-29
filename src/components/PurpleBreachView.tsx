@@ -201,12 +201,12 @@ Current Detection Coverage: ${coverage}% (${alerted} alerted, ${logged} logged, 
             </div>
             <div className="kpi-card">
               <div className="kpi-label">Authorized Scope</div>
-              <input className="input mono" style={{ padding: '4px 7px', fontSize: 11 }} value={scopeTarget} onChange={(e) => setScopeTarget(e.target.value)} />
+              <input className="input mono" style={{ padding: '4px 7px', fontSize: 12 }} value={scopeTarget} onChange={(e) => setScopeTarget(e.target.value)} />
               <div className="kpi-meta">Change Ticket: {scopeAuth}</div>
             </div>
             <div className="kpi-card">
               <div className="kpi-label">Ticket / Auth ID</div>
-              <input className="input mono" style={{ padding: '4px 7px', fontSize: 11 }} value={scopeAuth} onChange={(e) => setScopeAuth(e.target.value)} />
+              <input className="input mono" style={{ padding: '4px 7px', fontSize: 12 }} value={scopeAuth} onChange={(e) => setScopeAuth(e.target.value)} />
               <div className="kpi-meta">Explicit written scope required</div>
             </div>
             <div className="kpi-card" style={{ justifyContent: 'center' }}>
@@ -225,7 +225,7 @@ Current Detection Coverage: ${coverage}% (${alerted} alerted, ${logged} logged, 
               <tbody>
                 {matrix.map((m) => (
                   <tr key={m.id} className={m.blueStatus === 'BLIND' ? 'row-alert' : m.blueStatus === 'LOGGED' ? 'row-warn' : ''}>
-                    <td style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{m.tactic}<br /><span className="mono text-muted" style={{ fontSize: 10.5 }}>{m.mitre}</span></td>
+                    <td style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{m.tactic}<br /><span className="mono text-muted" style={{ fontSize: 12 }}>{m.mitre}</span></td>
                     <td>{m.redTest}</td>
                     <td>
                       <button className={`btn btn-sm ${m.redDone ? 'btn-coral' : ''}`} onClick={() => toggleRed(m.id)}>
@@ -286,7 +286,7 @@ Current Detection Coverage: ${coverage}% (${alerted} alerted, ${logged} logged, 
             {aiEval.hits.length === 0 ? (
               <div className="alert-banner success"><CheckCircle2 size={15} /> No prompt-injection, exfil, or excessive-agency markers detected.</div>
             ) : aiEval.hits.map((h, i) => (
-              <div key={i} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-subtle)', background: '#05080c' }}>
+              <div key={i} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-subtle)', background: 'var(--v2-inset)' }}>
                 <span className={`badge ${h.sev === 'CRITICAL' ? 'badge-critical' : 'badge-high'}`}>{h.sev}</span>
                 <strong style={{ marginLeft: 8, fontSize: 13 }}>{h.rule}</strong>
                 <div style={{ fontSize: 12, color: 'var(--emerald)', marginTop: 4 }}>Mitigation: {h.defense}</div>

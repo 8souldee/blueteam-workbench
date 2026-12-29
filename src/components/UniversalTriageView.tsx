@@ -84,7 +84,7 @@ export function UniversalTriageView() {
             <span className="card-title" style={{ margin: 0 }}>Or Paste Code / URL / Log / Config</span>
             <input
               className="input mono"
-              style={{ width: 170, padding: '4px 8px', fontSize: 11 }}
+              style={{ width: 170, padding: '4px 8px', fontSize: 12 }}
               value={pasteName}
               onChange={(e) => setPasteName(e.target.value)}
             />
@@ -154,7 +154,7 @@ export function UniversalTriageView() {
               <span className="card-title" style={{ margin: 0 }}>SHA-256 Digest &amp; Artifact Metadata</span>
               <span className="badge badge-cyan">{report.targetName}</span>
             </div>
-            <div className="code-block" style={{ fontSize: 11.5, color: 'var(--cyan)' }}>{report.sha256}</div>
+            <div className="code-block" style={{ fontSize: 12, color: 'var(--cyan)' }}>{report.sha256}</div>
           </div>
 
           <div className="grid-2">
@@ -173,20 +173,20 @@ export function UniversalTriageView() {
                       padding: 10,
                       borderRadius: 8,
                       border: '1px solid var(--border-subtle)',
-                      background: '#05080c',
+                      background: 'var(--v2-inset)',
                     }}
                   >
                     <div className="flex-between" style={{ marginBottom: 4 }}>
                       <span className={`badge ${f.severity === 'CRITICAL' ? 'badge-critical' : f.severity === 'HIGH' ? 'badge-high' : 'badge-medium'}`}>
                         {f.severity} · {f.confidence}
                       </span>
-                      <span className="mono text-muted" style={{ fontSize: 10.5 }}>{f.control}</span>
+                      <span className="mono text-muted" style={{ fontSize: 12 }}>{f.control}</span>
                     </div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{f.title}</div>
-                    <div className="mono" style={{ fontSize: 11, color: 'var(--amber)', margin: '4px 0', wordBreak: 'break-all' }}>
+                    <div className="mono" style={{ fontSize: 12, color: 'var(--amber)', margin: '4px 0', wordBreak: 'break-all' }}>
                       Evidence: {f.evidence}
                     </div>
-                    <div style={{ fontSize: 11.5, color: 'var(--emerald)' }}>Fix: {f.remediation}</div>
+                    <div style={{ fontSize: 12, color: 'var(--emerald)' }}>Fix: {f.remediation}</div>
                   </div>
                 ))
               )}
@@ -199,12 +199,12 @@ export function UniversalTriageView() {
                   Missing Security Controls (Gap Analysis)
                 </h2>
                 {report.missingControls.map((g, i) => (
-                  <div key={i} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-subtle)', background: '#05080c' }}>
+                  <div key={i} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-subtle)', background: 'var(--v2-inset)' }}>
                     <div className="flex-between">
                       <strong style={{ fontSize: 12.5 }}>{g.control}</strong>
                       <span className={`badge ${g.priority === 'P1' ? 'badge-critical' : g.priority === 'P2' ? 'badge-medium' : 'badge-ok'}`}>{g.priority}</span>
                     </div>
-                    <div className="mono text-muted" style={{ fontSize: 10.5, margin: '2px 0 4px' }}>{g.framework}</div>
+                    <div className="mono text-muted" style={{ fontSize: 12, margin: '2px 0 4px' }}>{g.framework}</div>
                     <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{g.fix}</div>
                   </div>
                 ))}
@@ -217,7 +217,7 @@ export function UniversalTriageView() {
                   {report.iocs.ips.map((i) => <span key={i} className="badge badge-high">{i}</span>)}
                   {report.iocs.registry.map((r) => <span key={r} className="badge badge-cyan">{r}</span>)}
                 </div>
-                <pre className="code-block" style={{ maxHeight: 150, fontSize: 11 }}>{report.topStrings.join('\n') || '(none)'}</pre>
+                <pre className="code-block" style={{ maxHeight: 150, fontSize: 12 }}>{report.topStrings.join('\n') || '(none)'}</pre>
               </div>
             </div>
           </div>

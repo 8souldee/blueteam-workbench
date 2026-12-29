@@ -7,7 +7,25 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
-import type { ViewId } from '../components/SidebarNav';
+export type ViewId =
+  | 'overview'
+  | 'brain'
+  | 'killchain'
+  | 'graph'
+  | 'siem'
+  | 'dfir'
+  | 'triage'
+  | 'hunt'
+  | 'warroom'
+  | 'deception'
+  | 'purple'
+  | 'pentest'
+  | 'asm'
+  | 'utils'
+  | 'deck'
+  | 'osint'
+  | 'arsenal'
+  | 'ai';
 
 export type AreaId = 'home' | 'brain' | 'investigate' | 'respond' | 'harden' | 'toolbox';
 export type RightTab = 'inspector' | 'ai' | 'mission';

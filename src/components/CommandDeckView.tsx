@@ -289,7 +289,7 @@ export function CommandDeckView() {
                 <span style={{ background: '#00e676' }} />
               </div>
               <span>analyst@kali-blueteam: ~/inc-2026-0419</span>
-              <span className="badge badge-ok" style={{ fontSize: 10 }}>SANDBOXED</span>
+              <span className="badge badge-ok" style={{ fontSize: 12 }}>SANDBOXED</span>
             </div>
             <div className="terminal-output">
               {history.map((line, i) => (
@@ -419,13 +419,13 @@ export function CommandDeckView() {
           <div className="card col" style={{ gap: 8 }}>
             <div className="card-title" style={{ margin: 0 }}>Automated Header &amp; Security Findings</div>
             {activeBurp.findings.map((f) => (
-              <div key={f.name} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-subtle)', background: '#05080c' }}>
+              <div key={f.name} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-subtle)', background: 'var(--v2-inset)' }}>
                 <div className="flex-between">
                   <strong style={{ fontSize: 13 }}>{f.name}</strong>
                   <span className={`badge ${f.sev === 'CRITICAL' ? 'badge-critical' : f.sev === 'HIGH' ? 'badge-high' : 'badge-medium'}`}>{f.sev}</span>
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 3 }}>{f.detail}</div>
-                <div style={{ fontSize: 11.5, color: 'var(--emerald)', marginTop: 3 }}>Fix: {f.fix}</div>
+                <div style={{ fontSize: 12, color: 'var(--emerald)', marginTop: 3 }}>Fix: {f.fix}</div>
               </div>
             ))}
           </div>
@@ -437,7 +437,7 @@ export function CommandDeckView() {
         <div className="col" style={{ gap: 12 }}>
           <div className="card" style={{ padding: 12 }}>
             <div className="toolbar">
-              <label className="mono text-muted" style={{ fontSize: 11.5 }}>Authorized Domain:</label>
+              <label className="mono text-muted" style={{ fontSize: 12 }}>Authorized Domain:</label>
               <input
                 className="input mono"
                 style={{ maxWidth: 280 }}
@@ -445,7 +445,7 @@ export function CommandDeckView() {
                 onChange={(e) => setOsintDomain(e.target.value)}
                 placeholder="yourdomain.example"
               />
-              <span className="text-muted" style={{ fontSize: 11.5 }}>
+              <span className="text-muted" style={{ fontSize: 12 }}>
                 Generates ready-to-run Google, Shodan, Censys, crt.sh &amp; GitHub dorks (zero API keys / no CAPTCHA bypass).
               </span>
             </div>
@@ -463,10 +463,10 @@ export function CommandDeckView() {
                     </button>
                   </div>
                   <div style={{ fontSize: 13.5, fontWeight: 700 }}>{d.title}</div>
-                  <pre className="code-block" style={{ fontSize: 11, color: 'var(--cyan)', whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+                  <pre className="code-block" style={{ fontSize: 12, color: 'var(--cyan)', whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
                     {built}
                   </pre>
-                  <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>{d.why}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{d.why}</div>
                 </div>
               );
             })}

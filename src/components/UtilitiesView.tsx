@@ -283,7 +283,7 @@ tags: [attack.persistence, attack.t1547.001, attack.command_and_control]`;
       {tab === 'jwt' && (
         <div className="col" style={{ gap: 12 }}>
           <div className="card col">
-            <label className="mono text-muted" style={{ fontSize: 11 }}>PASTE JWT TOKEN</label>
+            <label className="mono text-muted" style={{ fontSize: 12 }}>PASTE JWT TOKEN</label>
             <textarea className="textarea" rows={3} value={jwt} onChange={(e) => setJwt(e.target.value)} />
           </div>
           {jwtAnalysis.valid ? (
@@ -328,7 +328,7 @@ tags: [attack.persistence, attack.t1547.001, attack.command_and_control]`;
               <div key={c.key} className="flex-between" style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: 6 }}>
                 <div>
                   <div style={{ fontSize: 12.5, fontWeight: 600 }}>{c.key}</div>
-                  {!c.ok && <div style={{ fontSize: 11.5, color: 'var(--amber)' }}>{c.fix}</div>}
+                  {!c.ok && <div style={{ fontSize: 12, color: 'var(--amber)' }}>{c.fix}</div>}
                 </div>
                 <span className={`badge ${c.ok ? 'badge-ok' : 'badge-critical'}`}>{c.ok ? 'PASS' : 'MISSING'}</span>
               </div>
@@ -340,7 +340,7 @@ tags: [attack.persistence, attack.t1547.001, attack.command_and_control]`;
       {tab === 'crypto' && (
         <div className="col" style={{ gap: 12 }}>
           <div className="card col">
-            <label className="mono text-muted" style={{ fontSize: 11 }}>
+            <label className="mono text-muted" style={{ fontSize: 12 }}>
               PASTE BITCOIN/EVM ADDRESS OR SOLIDITY SMART CONTRACT SNIPPET (STATIC AUDIT ONLY)
             </label>
             <textarea className="textarea" rows={6} value={cryptoInput} onChange={(e) => setCryptoInput(e.target.value)} />
@@ -350,7 +350,7 @@ tags: [attack.persistence, attack.t1547.001, attack.command_and_control]`;
             {cryptoAudit.length === 0 ? (
               <div className="alert-banner info">Paste a BTC/EVM address, Solidity contract, or check snippet for reentrancy/tx.origin/key exposure.</div>
             ) : cryptoAudit.map((f, i) => (
-              <div key={i} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-subtle)', background: '#05080c' }}>
+              <div key={i} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-subtle)', background: 'var(--v2-inset)' }}>
                 <span className={`badge ${f.sev === 'CRITICAL' ? 'badge-critical' : f.sev === 'HIGH' ? 'badge-high' : 'badge-cyan'}`}>{f.sev}</span>
                 <strong style={{ marginLeft: 8, fontSize: 13 }}>{f.title}</strong>
                 <div style={{ fontSize: 12, color: 'var(--emerald)', marginTop: 4 }}>Fix: {f.fix}</div>
@@ -362,7 +362,7 @@ tags: [attack.persistence, attack.t1547.001, attack.command_and_control]`;
 
       {tab === 'password' && (
         <div className="card col" style={{ gap: 12 }}>
-          <label className="mono text-muted" style={{ fontSize: 11 }}>TEST PASSWORD OR TOKEN (STAYS IN RAM — NEVER SENT ANYWHERE)</label>
+          <label className="mono text-muted" style={{ fontSize: 12 }}>TEST PASSWORD OR TOKEN (STAYS IN RAM — NEVER SENT ANYWHERE)</label>
           <input className="input mono" value={pwd} onChange={(e) => setPwd(e.target.value)} />
           <div className="kpi-grid">
             <div className="kpi-card">
@@ -392,7 +392,7 @@ tags: [attack.persistence, attack.t1547.001, attack.command_and_control]`;
       {tab === 'cidr' && (
         <div className="card col" style={{ gap: 12 }}>
           <div className="flex-row">
-            <label className="mono text-muted" style={{ fontSize: 11.5 }}>IPv4 / CIDR:</label>
+            <label className="mono text-muted" style={{ fontSize: 12 }}>IPv4 / CIDR:</label>
             <input className="input mono" style={{ maxWidth: 220 }} value={cidr} onChange={(e) => setCidr(e.target.value)} />
             {['10.14.22.0/24', '192.168.10.0/26', '172.16.0.0/16'].map((p) => (
               <button key={p} className="btn btn-sm" onClick={() => setCidr(p)}>{p}</button>
@@ -423,32 +423,32 @@ tags: [attack.persistence, attack.t1547.001, attack.command_and_control]`;
             <span className="badge badge-medium">{cvss.sla}</span>
           </div>
           <div className="grid-3">
-            <label className="col" style={{ gap: 4 }}><span className="mono text-muted" style={{ fontSize: 11 }}>Attack Vector</span>
+            <label className="col" style={{ gap: 4 }}><span className="mono text-muted" style={{ fontSize: 12 }}>Attack Vector</span>
               <select className="select" value={av} onChange={(e) => setAv(e.target.value as typeof av)}>
                 <option value="N">Network (N)</option><option value="A">Adjacent (A)</option><option value="L">Local (L)</option><option value="P">Physical (P)</option>
               </select>
             </label>
-            <label className="col" style={{ gap: 4 }}><span className="mono text-muted" style={{ fontSize: 11 }}>Complexity</span>
+            <label className="col" style={{ gap: 4 }}><span className="mono text-muted" style={{ fontSize: 12 }}>Complexity</span>
               <select className="select" value={ac} onChange={(e) => setAc(e.target.value as typeof ac)}>
                 <option value="L">Low (L)</option><option value="H">High (H)</option>
               </select>
             </label>
-            <label className="col" style={{ gap: 4 }}><span className="mono text-muted" style={{ fontSize: 11 }}>Privileges Required</span>
+            <label className="col" style={{ gap: 4 }}><span className="mono text-muted" style={{ fontSize: 12 }}>Privileges Required</span>
               <select className="select" value={pr} onChange={(e) => setPr(e.target.value as typeof pr)}>
                 <option value="N">None (N)</option><option value="L">Low (L)</option><option value="H">High (H)</option>
               </select>
             </label>
-            <label className="col" style={{ gap: 4 }}><span className="mono text-muted" style={{ fontSize: 11 }}>User Interaction</span>
+            <label className="col" style={{ gap: 4 }}><span className="mono text-muted" style={{ fontSize: 12 }}>User Interaction</span>
               <select className="select" value={ui} onChange={(e) => setUi(e.target.value as typeof ui)}>
                 <option value="N">None (N)</option><option value="R">Required (R)</option>
               </select>
             </label>
-            <label className="col" style={{ gap: 4 }}><span className="mono text-muted" style={{ fontSize: 11 }}>Confidentiality / Integrity</span>
+            <label className="col" style={{ gap: 4 }}><span className="mono text-muted" style={{ fontSize: 12 }}>Confidentiality / Integrity</span>
               <select className="select" value={ci} onChange={(e) => { const v = e.target.value as typeof ci; setCi(v); setIi(v); }}>
                 <option value="H">High (H)</option><option value="L">Low (L)</option><option value="N">None (N)</option>
               </select>
             </label>
-            <label className="col" style={{ gap: 4 }}><span className="mono text-muted" style={{ fontSize: 11 }}>Availability</span>
+            <label className="col" style={{ gap: 4 }}><span className="mono text-muted" style={{ fontSize: 12 }}>Availability</span>
               <select className="select" value={ai} onChange={(e) => setAi(e.target.value as typeof ai)}>
                 <option value="H">High (H)</option><option value="L">Low (L)</option><option value="N">None (N)</option>
               </select>

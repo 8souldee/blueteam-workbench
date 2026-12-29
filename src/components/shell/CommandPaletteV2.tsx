@@ -9,8 +9,7 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import { AREAS, type AreaId } from '../../config/navigation';
-import type { ViewId } from '../SidebarNav';
+import { AREAS, type AreaId, type ViewId } from '../../config/navigation';
 import { TOOL_ARSENAL } from '../../data/toolArsenal';
 import { STATIC_IOC_INSPECTORS, type InspectorItem } from '../../utils/iocs';
 import { SIEM_LOGS } from '../../data/incidentData';

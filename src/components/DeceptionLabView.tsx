@@ -205,12 +205,12 @@ DEPLOY_MARKER=NOTREAL_CANARY_TRAP_${nonce}`;
                   <span className="badge badge-cyan">{c.evidenceCount} signals</span>
                 </div>
               </div>
-              <div className="mono text-amber" style={{ fontSize: 11.5 }}>Shared Pivot Key: {c.sharedKey}</div>
+              <div className="mono text-amber" style={{ fontSize: 12 }}>Shared Pivot Key: {c.sharedKey}</div>
               <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>{c.verdict}</div>
               <div className="flex-row" style={{ gap: 5 }}>
-                {c.sources.map((s) => <span key={s} className="badge" style={{ fontSize: 10 }}>{s}</span>)}
+                {c.sources.map((s) => <span key={s} className="badge" style={{ fontSize: 12 }}>{s}</span>)}
               </div>
-              <pre className="code-block" style={{ fontSize: 11 }}>{c.items.join('\n')}</pre>
+              <pre className="code-block" style={{ fontSize: 12 }}>{c.items.join('\n')}</pre>
             </div>
           ))}
         </div>
@@ -220,11 +220,11 @@ DEPLOY_MARKER=NOTREAL_CANARY_TRAP_${nonce}`;
         <div className="col" style={{ gap: 12 }}>
           <div className="card grid-2">
             <div className="col" style={{ gap: 4 }}>
-              <label className="mono text-muted" style={{ fontSize: 11 }}>DECOY HTTP PATH (Nginx Trap)</label>
+              <label className="mono text-muted" style={{ fontSize: 12 }}>DECOY HTTP PATH (Nginx Trap)</label>
               <input className="input mono" value={decoyPath} onChange={(e) => setDecoyPath(e.target.value)} />
             </div>
             <div className="col" style={{ gap: 4 }}>
-              <label className="mono text-muted" style={{ fontSize: 11 }}>SOC ALERT WEBHOOK LABEL</label>
+              <label className="mono text-muted" style={{ fontSize: 12 }}>SOC ALERT WEBHOOK LABEL</label>
               <div className="flex-row" style={{ flexWrap: 'nowrap' }}>
                 <input className="input mono" value={webhook} onChange={(e) => setWebhook(e.target.value)} />
                 <button className="btn btn-amber btn-sm" onClick={() => setNonce(makeId())}>
@@ -315,7 +315,7 @@ DEPLOY_MARKER=NOTREAL_CANARY_TRAP_${nonce}`;
             <div className="card col">
               <div className="card-title">Reachable Blast Radius</div>
               {selectedBlast.reachable.map((r) => (
-                <div key={r} style={{ padding: 8, borderRadius: 6, border: '1px solid var(--border-subtle)', background: '#05080c', fontSize: 12.5 }}>
+                <div key={r} style={{ padding: 8, borderRadius: 6, border: '1px solid var(--border-subtle)', background: 'var(--v2-inset)', fontSize: 12.5 }}>
                   {r}
                 </div>
               ))}

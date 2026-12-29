@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { GitCompare, ArrowRight, Eye, EyeOff, ShieldAlert, Crosshair } from 'lucide-react';
 import { KILL_CHAIN_STAGES } from '../data/incidentData';
-import type { ViewId } from './SidebarNav';
+import type { ViewId } from '../config/navigation';
 
 interface KillChainViewProps {
   onNavigate: (view: ViewId) => void;
@@ -77,17 +77,17 @@ export function KillChainView({ onNavigate }: KillChainViewProps) {
                 <div className="kc-side red">
                   <div className="flex-between" style={{ marginBottom: 6 }}>
                     <span className="badge badge-critical">RED TEAM · {stage.phase}</span>
-                    <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                    <span className="mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                       {stage.timestamp} · {stage.mitre}
                     </span>
                   </div>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: '#ff8da5', marginBottom: 4 }}>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--v2-attacker)', marginBottom: 4 }}>
                     {stage.redTitle}
                   </div>
-                  <p style={{ margin: '0 0 8px', fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                  <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--text-secondary)' }}>
                     {stage.redAction}
                   </p>
-                  <div className="flex-between" style={{ fontSize: 11.5 }}>
+                  <div className="flex-between" style={{ fontSize: 12 }}>
                     <span className="mono" style={{ color: 'var(--coral)' }}>Tooling: {stage.redTooling}</span>
                     <span style={{ color: 'var(--text-muted)' }}>{stage.redSuccess}</span>
                   </div>
@@ -98,24 +98,24 @@ export function KillChainView({ onNavigate }: KillChainViewProps) {
                 <div className="kc-side blue">
                   <div className="flex-between" style={{ marginBottom: 6 }}>
                     <span className={`badge ${statusClass}`}>
-                      {stage.blueStatus === 'BLIND SPOT' ? <EyeOff size={11} /> : <ShieldAlert size={11} />}
+                      {stage.blueStatus === 'BLIND SPOT' ? <EyeOff size={12} /> : <ShieldAlert size={12} />}
                       BLUE · {stage.blueStatus}
                     </span>
                     <button
                       className="btn btn-sm btn-cyan"
-                      style={{ padding: '2px 8px', fontSize: 11 }}
+                      style={{ padding: '4px 10px', fontSize: 12 }}
                       onClick={() => onNavigate(stage.linkedModule)}
                     >
-                      Pivot to {stage.linkedModule.toUpperCase()} <ArrowRight size={11} />
+                      Pivot to {stage.linkedModule.toUpperCase()} <ArrowRight size={12} />
                     </button>
                   </div>
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--cyan)', marginBottom: 4 }}>
                     {stage.blueTitle}
                   </div>
-                  <p style={{ margin: '0 0 6px', fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                  <p style={{ margin: '0 0 6px', fontSize: 13, color: 'var(--text-secondary)' }}>
                     {stage.blueReality}
                   </p>
-                  <div style={{ fontSize: 11.5, color: 'var(--amber)', marginBottom: 4 }}>
+                  <div style={{ fontSize: 12, color: 'var(--amber)', marginBottom: 4 }}>
                     <strong>Telemetry Gap:</strong> {stage.telemetryGap}
                   </div>
                   <div style={{ fontSize: 11.5, color: 'var(--emerald)' }}>
