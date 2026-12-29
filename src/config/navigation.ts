@@ -16,12 +16,16 @@ export type ViewId =
   | 'dfir'
   | 'triage'
   | 'hunt'
+  | 'detection'
   | 'warroom'
   | 'deception'
+  | 'cases'
+  | 'scenarios'
   | 'purple'
   | 'pentest'
   | 'asm'
   | 'utils'
+  | 'forensic'
   | 'deck'
   | 'osint'
   | 'arsenal'
@@ -82,11 +86,12 @@ export const AREAS: AreaDef[] = [
     shortLabel: 'Investigate',
     icon: Search,
     defaultView: 'siem',
-    summary: 'SIEM console, DFIR lab, universal file triage, and threat hunting.',
+    summary: 'SIEM console, DFIR lab, Detection Studio, triage, and hunting.',
     shortcut: 'g i',
     subTabs: [
-      { id: 'siem', label: 'SIEM Console', shortLabel: 'SIEM', description: '27 events across 5 feeds & ETL toggle' },
+      { id: 'siem', label: 'SIEM Console', shortLabel: 'SIEM', description: 'Events across 5 feeds & ETL toggle' },
       { id: 'dfir', label: 'DFIR & Malware Lab', shortLabel: 'DFIR', description: 'CyberChef, Wireshark, FTK, VT, Ghidra' },
+      { id: 'detection', label: 'Detection Studio (Sigma)', shortLabel: 'Detection', description: 'Live Sigma subset -> SPL / Elastic / KQL' },
       { id: 'triage', label: 'Universal Drop-Box', shortLabel: 'Triage', description: 'Offline static file, URL & hash triage' },
       { id: 'hunt', label: 'Threat Hunt / FIM', shortLabel: 'Hunt', description: 'Bulk logs, email headers, FIM diff' },
     ],
@@ -97,10 +102,12 @@ export const AREAS: AreaDef[] = [
     shortLabel: 'Respond',
     icon: ShieldAlert,
     defaultView: 'warroom',
-    summary: 'Crisis war room, compliance readiness, deception, and blast radius.',
+    summary: 'Cases, reports, training scenarios, war room, and deception.',
     shortcut: 'g r',
     subTabs: [
       { id: 'warroom', label: 'War Room & Compliance', shortLabel: 'War Room', description: 'IR runbook, NIST/CIS/SOC2 & CERT-In', needsServer: true },
+      { id: 'cases', label: 'Cases & Reports', shortLabel: 'Cases', description: 'Multi-case, chain of custody, STIX & PDF' },
+      { id: 'scenarios', label: 'Scenarios & Training', shortLabel: 'Scenarios', description: '3 JSON cases + custom import & quiz' },
       { id: 'deception', label: 'Deception & Blast Radius', shortLabel: 'Deception', description: 'Canaries, tripwires & correlator' },
     ],
   },
@@ -124,10 +131,11 @@ export const AREAS: AreaDef[] = [
     shortLabel: 'Toolbox',
     icon: Wrench,
     defaultView: 'utils',
-    summary: 'SecOps utilities, simulated command deck, OSINT hub, and tool matrix.',
+    summary: 'SecOps utilities, 8 offline forensic tools, command deck, and OSINT.',
     shortcut: 'g t',
     subTabs: [
       { id: 'utils', label: 'SecOps Utilities', shortLabel: 'Utilities', description: 'JWT, headers, CIDR, CVSS & Sigma/YARA' },
+      { id: 'forensic', label: '8 Offline DFIR Tools', shortLabel: 'Forensics', description: 'Timestamps, X.509, URL, DGA, EID, diff, hash' },
       { id: 'deck', label: 'Command Deck (Sim)', shortLabel: 'Deck', description: 'Simulated Kali shell, Nmap & Burp' },
       { id: 'osint', label: 'OSINT Hub', shortLabel: 'OSINT', description: 'Passive links & HIBP metadata CLI' },
       { id: 'arsenal', label: 'Python & Tool Matrix', shortLabel: 'Matrix', description: 'ETL script & 24-tool reference' },
@@ -142,14 +150,18 @@ export const VIEW_TO_AREA: Record<ViewId, AreaId> = {
   graph: 'brain',
   siem: 'investigate',
   dfir: 'investigate',
+  detection: 'investigate',
   triage: 'investigate',
   hunt: 'investigate',
   warroom: 'respond',
+  cases: 'respond',
+  scenarios: 'respond',
   deception: 'respond',
   purple: 'harden',
   pentest: 'harden',
   asm: 'harden',
   utils: 'toolbox',
+  forensic: 'toolbox',
   deck: 'toolbox',
   osint: 'toolbox',
   arsenal: 'toolbox',

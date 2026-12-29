@@ -254,6 +254,17 @@
   background: var(--v2-hatch-bg);
 }
 
+/* Inside narrow 2-column splits (Detection Studio, Scenarios), stack rows cleanly */
+.br-split .br-stream-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  align-items: start;
+}
+
+.br-page .ui-segmented {
+  flex-wrap: wrap;
+}
+
 /* ─── Rules Editor ───────────────────────────────────────────────────── */
 
 .br-rule-card {

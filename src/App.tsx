@@ -16,7 +16,18 @@ import { SupplyChainAsmView } from './components/SupplyChainAsmView';
 import { DeceptionLabView } from './components/DeceptionLabView';
 import { WarRoomView } from './components/WarRoomView';
 import { BrainViewV2 } from './components/brain/BrainViewV2';
+import { CasesWorkspaceView } from './components/cases/CasesWorkspaceView';
+import { DetectionStudioView } from './components/investigate/DetectionStudioView';
+import { ScenariosTrainingView } from './components/respond/ScenariosTrainingView';
+import { OfflineForensicLabView } from './components/toolbox/OfflineForensicLabView';
 import { StyleguideView } from './components/StyleguideView';
+import {
+  appendCustody,
+  createInitialCases,
+  sha256Hex,
+  type CaseRecord,
+} from './utils/caseWorkspace';
+import { BUILT_IN_SCENARIOS, type TrainingScenario } from './data/scenarios';
 
 import { ShellHeader } from './components/shell/ShellHeader';
 import { AppRail } from './components/shell/AppRail';
@@ -141,6 +152,26 @@ export function App() {
   const [values, setValues] = useState<Record<string, string>>(() =>
     typeof window !== 'undefined' ? loadMissionState().values : {}
   );
+  const [cases, setCases] = useState<CaseRecord[]>(() => {
+    try {
+      const raw = typeof window !== 'undefined' ? window.localStorage.getItem('btw_cases_v2') : null;
+      if (raw) {
+        const parsed = JSON.parse(raw) as CaseRecord[];
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      /* ignore */
+    }
+    return createInitialCases();
+  });
+  const [activeCaseId, setActiveCaseId] = useState<string>('INC-2026-0419');
+  const [scenarios, setScenarios] = useState<TrainingScenario[]>(BUILT_IN_SCENARIOS);
+  const [activeScenarioId, setActiveScenarioId] = useState<string>(BUILT_IN_SCENARIOS[0].id);
+  const activeScenario = useMemo(
+    () => scenarios.find((s) => s.id === activeScenarioId) ?? scenarios[0],
+    [scenarios, activeScenarioId]
+  );
+
   const [chefIncoming, setChefIncoming] = useState<{ value: string; hint?: string; nonce: number } | null>(null);
   const [aiIncoming, setAiIncoming] = useState<{ text: string; nonce: number } | null>(null);
 
@@ -160,7 +191,7 @@ export function App() {
     return log ? buildInspectorFromLog(log, sensors) : null;
   }, [customInspector, selectedEventId, sensors]);
 
-  // Persist mission & pinned IDs
+  // Persist mission, pinned IDs, and cases
   useEffect(() => {
     try {
       window.localStorage.setItem(MISSION_KEY, JSON.stringify({ solved, values }));
@@ -176,6 +207,14 @@ export function App() {
       /* ignore */
     }
   }, [pinnedIds]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('btw_cases_v2', JSON.stringify(cases));
+    } catch {
+      /* ignore */
+    }
+  }, [cases]);
 
   const showToast = useCallback((msg: string, undo?: () => void) => {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
@@ -284,19 +323,44 @@ export function App() {
     setSensors((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
 
+  const handlePinGenericEvidence = useCallback(
+    async (label: string, kind: string, value: string, mitre?: string) => {
+      const targetId = cases.some((c) => c.id === activeCaseId) ? activeCaseId : cases[0]?.id;
+      if (!targetId) return;
+      const digest = await sha256Hex(`${targetId}|${kind}|${value}`);
+      const evId = `EV-${Date.now().toString().slice(-4)}`;
+      const current = cases.find((c) => c.id === targetId);
+      if (!current) return;
+      const withEv: CaseRecord = {
+        ...current,
+        evidence: [
+          ...current.evidence,
+          { id: evId, label, kind, value, mitre, pinnedAt: new Date().toISOString(), sha256: digest },
+        ],
+      };
+      const updated = await appendCustody(withEv, 'PIN_EVIDENCE', `Pinned ${label} (${evId})`);
+      setCases((prev) => prev.map((c) => (c.id === targetId ? updated : c)));
+      showToast(`Pinned to ${targetId}`);
+    },
+    [activeCaseId, cases, showToast]
+  );
+
   const handleTogglePin = useCallback((item: InspectorItem) => {
     const wasPinned = pinnedIds.includes(item.id);
     setPinnedIds((prev) =>
       wasPinned ? prev.filter((id) => id !== item.id) : [...prev, item.id]
     );
+    if (!wasPinned) {
+      void handlePinGenericEvidence(item.title, item.kind, item.defangedValue ?? item.title, item.mitre);
+    }
     showToast(
-      wasPinned ? `Unpinned ${item.id}` : `Pinned ${item.id} to case`,
+      wasPinned ? `Unpinned ${item.id}` : `Pinned ${item.id} to ${activeCaseId}`,
       () =>
         setPinnedIds((prev) =>
           wasPinned ? [...prev, item.id] : prev.filter((id) => id !== item.id)
         )
     );
-  }, [pinnedIds, showToast]);
+  }, [activeCaseId, handlePinGenericEvidence, pinnedIds, showToast]);
 
   const handleSendToChef = useCallback((payload: string, hint?: string) => {
     setChefIncoming({ value: payload, hint, nonce: Date.now() });
@@ -510,7 +574,66 @@ export function App() {
                   />
                 )}
                 {view === 'dfir' && <DfirLabView incomingPayload={chefIncoming} />}
+                {view === 'detection' && (
+                  <DetectionStudioView
+                    events={activeScenario.events}
+                    scenarioTitle={activeScenario.title}
+                    onPinEvidence={(l, k, v, m) => void handlePinGenericEvidence(l, k, v, m)}
+                    onInspectEventId={handleInspectLogId}
+                  />
+                )}
                 {view === 'hunt' && <ThreatHuntView />}
+                {view === 'cases' && (
+                  <CasesWorkspaceView
+                    cases={cases}
+                    activeCaseId={activeCaseId}
+                    onSelectCase={setActiveCaseId}
+                    onCreateCase={(title) => {
+                      const id = `CASE-${new Date().getFullYear()}-${String(cases.length + 1).padStart(3, '0')}`;
+                      const now = new Date().toISOString();
+                      const created: CaseRecord = {
+                        id,
+                        title,
+                        severity: 'MEDIUM',
+                        status: 'OPEN',
+                        createdAt: now,
+                        updatedAt: now,
+                        notes: '',
+                        evidence: [],
+                        custody: [{ id: 'COC-001', ts: now, action: 'CASE_CREATED', detail: `Created ${title}`, prevHash: 'GENESIS', entryHash: id }],
+                      };
+                      setCases((prev) => [created, ...prev]);
+                      setActiveCaseId(id);
+                      showToast(`Created case ${id}`);
+                    }}
+                    onUpdateNotes={(id, notes) =>
+                      setCases((prev) => prev.map((c) => (c.id === id ? { ...c, notes, updatedAt: new Date().toISOString() } : c)))
+                    }
+                    onRemoveEvidence={(caseId, evId) =>
+                      setCases((prev) =>
+                        prev.map((c) => (c.id === caseId ? { ...c, evidence: c.evidence.filter((e) => e.id !== evId) } : c))
+                      )
+                    }
+                    onImportCases={(incoming) => {
+                      setCases((prev) => {
+                        const map = new Map(prev.map((c) => [c.id, c]));
+                        for (const inc of incoming) map.set(inc.id, inc);
+                        return Array.from(map.values());
+                      });
+                      if (incoming[0]) setActiveCaseId(incoming[0].id);
+                    }}
+                  />
+                )}
+                {view === 'scenarios' && (
+                  <ScenariosTrainingView
+                    scenarios={scenarios}
+                    activeScenarioId={activeScenarioId}
+                    onSelectScenario={setActiveScenarioId}
+                    onImportScenario={(sc) =>
+                      setScenarios((prev) => (prev.some((x) => x.id === sc.id) ? prev.map((x) => (x.id === sc.id ? sc : x)) : [...prev, sc]))
+                    }
+                  />
+                )}
                 {view === 'deception' && <DeceptionLabView />}
                 {view === 'warroom' && <WarRoomView />}
                 {view === 'purple' && <PurpleBreachView />}
@@ -519,6 +642,11 @@ export function App() {
                 {view === 'asm' && <SupplyChainAsmView />}
                 {view === 'triage' && <UniversalTriageView />}
                 {view === 'utils' && <UtilitiesView />}
+                {view === 'forensic' && (
+                  <OfflineForensicLabView
+                    onPinEvidence={(l, k, v, m) => void handlePinGenericEvidence(l, k, v, m)}
+                  />
+                )}
                 {view === 'graph' && <ExposureGraphView />}
                 {view === 'deck' && <CommandDeckView />}
                 {view === 'arsenal' && <ArsenalView />}
