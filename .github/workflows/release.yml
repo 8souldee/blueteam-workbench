@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g. v1.0.0)"
+        description: "Release tag (e.g. v2.0.0)"
         required: true
-        default: "v1.0.0"
+        default: "v2.0.0"
 
 permissions:
   contents: write
@@ -32,8 +32,15 @@ jobs:
           fi
           echo "REL_TAG=${TAG}" >> "$GITHUB_ENV"
           cp dist/index.html "blueteam-workbench-${TAG}.html"
-          cat <<EOF > release-notes.md
-          All-in-one AMOLED cybersecurity workbench (18 UI modules, 9 Python stdlib CLIs, YARA rulepack, SQLite case store, 4-mode Gemini AI suite, slim + full ~100MB Docker setup).
+          if [ -f "RELEASE_NOTES_${TAG}.md" ]; then
+            cp "RELEASE_NOTES_${TAG}.md" release-notes.md
+          else
+            cat <<EOF > release-notes.md
+          BlueTeam Workbench ${TAG} — Evidence Ledger redesign (6 areas, Light/Dark/System themes, Incident Ribbon, deterministic Automation Brain Web Worker, Cases Workspace with SHA-256 chain of custody, Sigma Detection Studio, 3 JSON scenarios, 8 offline DFIR tools, and hardened Python stdlib backend).
+          EOF
+            sed -i 's/^          //' release-notes.md
+          fi
+          cat <<EOF >> release-notes.md
 
           ### Install on Mobile (Android / iPhone / iPad)
           1. **Recommended (Live PWA):** Open https://8souldee.github.io/blueteam-workbench/ -> Chrome \`⋮ → Install app\` (Android) or Safari \`Share → Add to Home Screen\` (iOS).
@@ -45,5 +52,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${REL_TAG}" "blueteam-workbench-${REL_TAG}.html" \
-            --title "BlueTeam Workbench ${REL_TAG} — Installable PWA & Offline App" \
+            --title "BlueTeam Workbench ${REL_TAG} — Evidence Ledger PWA & Offline App" \
             --notes-file release-notes.md

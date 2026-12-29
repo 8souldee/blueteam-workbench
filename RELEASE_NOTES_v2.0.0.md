@@ -1,6 +1,4 @@
-# BlueTeam Workbench v2.0.0 — Release Notes (Draft)
-
-> **Status:** Prepared locally on branch `redesign/v2`. Not yet pushed, merged to `main`, or tagged.
+# BlueTeam Workbench v2.0.0 — Release Notes
 
 BlueTeam Workbench v2 (**The Evidence Ledger**) redesigns all 18 legacy screens into **6 calm, mobile-first areas** with full Light / Dark / System parity, a real deterministic **Automation Brain** running in an inlined Web Worker, **new offline DFIR & Sigma detection tools**, **3 JSON training scenarios**, and a **hardened Python stdlib backend**.
 
