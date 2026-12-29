@@ -11,13 +11,13 @@ interface LayoutPos {
 
 const NODE_LAYOUT: Record<string, LayoutPos> = {
   lnk:   { x: 96,   y: 200, w: 152, h: 60 },
-  ps:    { x: 326,  y: 200, w: 154, h: 60 },
-  host:  { x: 576,  y: 200, w: 152, h: 60 },
-  rat:   { x: 786,  y: 96,  w: 158, h: 60 },
-  run:   { x: 786,  y: 304, w: 158, h: 60 },
-  c2:    { x: 1068, y: 74,  w: 218, h: 60 },
-  cloud: { x: 1068, y: 200, w: 186, h: 60 },
-  dc:    { x: 1068, y: 326, w: 186, h: 60 },
+  ps:    { x: 318,  y: 200, w: 154, h: 60 },
+  host:  { x: 556,  y: 200, w: 152, h: 60 },
+  rat:   { x: 768,  y: 96,  w: 158, h: 60 },
+  run:   { x: 768,  y: 304, w: 158, h: 60 },
+  c2:    { x: 1126, y: 74,  w: 222, h: 60 },
+  cloud: { x: 1126, y: 200, w: 190, h: 60 },
+  dc:    { x: 1126, y: 326, w: 190, h: 60 },
 };
 
 export function ExposureGraphView() {
@@ -94,7 +94,7 @@ export function ExposureGraphView() {
       <div className="col" style={{ gap: 14 }}>
         <div className="card" style={{ padding: 12, overflowX: 'auto' }}>
           <svg
-            viewBox="0 0 1196 400"
+            viewBox="0 0 1260 400"
             role="img"
             aria-label="Interactive INC-2026-0419 attack path graph"
             style={{

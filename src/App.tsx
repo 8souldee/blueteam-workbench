@@ -143,7 +143,17 @@ export function App() {
     typeof window !== 'undefined' ? loadPinnedIds() : []
   );
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
+  const [swUpdateWorker, setSwUpdateWorker] = useState<ServiceWorker | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const onSwUpdate = (e: Event) => {
+      const worker = (e as CustomEvent<ServiceWorker>).detail;
+      if (worker) setSwUpdateWorker(worker);
+    };
+    window.addEventListener('btw-sw-update', onSwUpdate);
+    return () => window.removeEventListener('btw-sw-update', onSwUpdate);
+  }, []);
   const pendingGRef = useRef<number>(0);
 
   const [solved, setSolved] = useState<Record<string, boolean>>(() =>
@@ -703,6 +713,24 @@ export function App() {
         events={ribbonEvents}
         onDone={closeLaunch}
       />
+
+      {swUpdateWorker && !toast && (
+        <div className="v2-toast" role="status" aria-live="polite">
+          <span>New version available</span>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <Button
+              variant="defender"
+              onClick={() => {
+                swUpdateWorker.postMessage({ type: 'SKIP_WAITING' });
+                setSwUpdateWorker(null);
+              }}
+            >
+              Reload
+            </Button>
+            <Button onClick={() => setSwUpdateWorker(null)}>Later</Button>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div className="v2-toast" role="status" aria-live="polite">

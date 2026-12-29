@@ -1,7 +1,7 @@
 {
   "name": "BlueTeam Workbench: SOC & IR Simulator",
   "short_name": "BlueTeam",
-  "description": "Cross-device AMOLED SOC, DFIR, OSINT, AI & Incident Response Workbench",
+  "description": "Cross-device Light/Dark SOC, DFIR, OSINT, AI & Incident Response Workbench",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
