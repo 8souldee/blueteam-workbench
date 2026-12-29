@@ -245,7 +245,7 @@ export function DfirLabView({ incomingPayload }: DfirLabViewProps) {
 
             <div className="grid-2">
               <div className="col">
-                <label className="mono text-muted" style={{ fontSize: 11 }}>INPUT (OBFUSCATED PAYLOAD / BYTES)</label>
+                <label className="mono text-muted" style={{ fontSize: 12 }}>INPUT (OBFUSCATED PAYLOAD / BYTES)</label>
                 <textarea
                   id="chef-input"
                   className="textarea"
@@ -257,7 +257,7 @@ export function DfirLabView({ incomingPayload }: DfirLabViewProps) {
               </div>
               <div className="col">
                 <div className="flex-between">
-                  <label className="mono text-muted" style={{ fontSize: 11 }}>OUTPUT (DECODED ARTIFACT)</label>
+                  <label className="mono text-muted" style={{ fontSize: 12 }}>OUTPUT (DECODED ARTIFACT)</label>
                   <button className="btn btn-sm" style={{ padding: '2px 7px' }} onClick={copyOut}>
                     {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? 'Copied' : 'Copy'}
                   </button>
@@ -282,7 +282,7 @@ export function DfirLabView({ incomingPayload }: DfirLabViewProps) {
               <div className="flex-row" style={{ gap: 4 }}>
                 <input
                   className="input mono"
-                  style={{ width: 72, padding: '4px 7px', fontSize: 11.5 }}
+                  style={{ width: 72, padding: '4px 7px', fontSize: 12 }}
                   value={xorKey}
                   onChange={(e) => setXorKey(e.target.value)}
                   aria-label="XOR key"
@@ -416,7 +416,7 @@ export function DfirLabView({ incomingPayload }: DfirLabViewProps) {
                       padding: '8px 10px',
                       borderRadius: 6,
                       border: '1px solid var(--border-subtle)',
-                      background: '#05080c',
+                      background: 'var(--v2-inset)',
                       fontSize: 12,
                     }}
                   >
@@ -460,7 +460,7 @@ export function DfirLabView({ incomingPayload }: DfirLabViewProps) {
                     <td className="mono" style={{ color: 'var(--text-primary)', wordBreak: 'break-all', minWidth: 230 }}>{art.path}</td>
                     <td><span className={`badge ${art.severity === 'CRITICAL' ? 'badge-critical' : art.severity === 'HIGH' ? 'badge-high' : 'badge-medium'}`}>{art.status}</span></td>
                     <td className="mono" style={{ whiteSpace: 'nowrap' }}>{art.size}<br /><span className="text-muted">H={art.entropy}</span></td>
-                    <td className="mono" style={{ fontSize: 10.5, wordBreak: 'break-all', maxWidth: 190 }}>{art.sha256}</td>
+                    <td className="mono" style={{ fontSize: 12, wordBreak: 'break-all', maxWidth: 190 }}>{art.sha256}</td>
                     <td style={{ minWidth: 200 }}>{art.note}</td>
                   </tr>
                 ))}
@@ -488,21 +488,21 @@ export function DfirLabView({ incomingPayload }: DfirLabViewProps) {
                   <span className={`badge ${rep.verdict === 'MALICIOUS' ? 'badge-critical' : 'badge-medium'}`}>
                     {rep.verdict} · {rep.score}
                   </span>
-                  <span className="mono text-muted" style={{ fontSize: 11 }}>{rep.type}</span>
+                  <span className="mono text-muted" style={{ fontSize: 12 }}>{rep.type}</span>
                 </div>
                 <div className="meter">
                   <span style={{ width: `${rep.ratio}%`, background: rep.verdict === 'MALICIOUS' ? 'var(--crimson)' : 'var(--amber)' }} />
                 </div>
-                <div className="mono" style={{ fontSize: 11, color: 'var(--text-primary)', wordBreak: 'break-all' }}>{rep.indicator}</div>
+                <div className="mono" style={{ fontSize: 12, color: 'var(--text-primary)', wordBreak: 'break-all' }}>{rep.indicator}</div>
                 <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--coral)' }}>{rep.family}</div>
                 <div className="flex-row" style={{ gap: 4 }}>
-                  {rep.tags.map((t) => <span key={t} className="badge" style={{ fontSize: 10 }}>{t}</span>)}
+                  {rep.tags.map((t) => <span key={t} className="badge" style={{ fontSize: 12 }}>{t}</span>)}
                 </div>
                 <div className="col" style={{ gap: 4, marginTop: 4 }}>
                   {rep.engines.map((e) => (
-                    <div key={e.name} className="flex-between" style={{ fontSize: 11.5, borderTop: '1px solid var(--border-subtle)', paddingTop: 4 }}>
+                    <div key={e.name} className="flex-between" style={{ fontSize: 12, borderTop: '1px solid var(--border-subtle)', paddingTop: 4 }}>
                       <span className="text-muted">{e.name}</span>
-                      <span className="mono" style={{ color: /undetected|pending/i.test(e.result) ? 'var(--amber)' : '#ff6b8b' }}>
+                      <span className="mono" style={{ color: /undetected|pending/i.test(e.result) ? 'var(--amber)' : 'var(--v2-attacker)' }}>
                         {e.result}
                       </span>
                     </div>
@@ -535,12 +535,12 @@ export function DfirLabView({ incomingPayload }: DfirLabViewProps) {
                   padding: '10px 12px',
                   borderRadius: 8,
                   border: `1px solid ${node.sev === 'CRITICAL' ? 'var(--crimson-border)' : node.sev === 'HIGH' ? 'var(--coral-border)' : 'var(--border-subtle)'}`,
-                  background: node.sev === 'CRITICAL' ? 'rgba(255,46,91,0.06)' : '#060a0f',
+                  background: node.sev === 'CRITICAL' ? 'rgba(255,46,91,0.06)' : 'var(--v2-inset)',
                 }}
               >
                 <div className="flex-between">
                   <div className="flex-row">
-                    <span className="mono text-cyan" style={{ fontSize: 11.5, fontWeight: 700 }}>PID {node.pid}</span>
+                    <span className="mono text-cyan" style={{ fontSize: 12, fontWeight: 700 }}>PID {node.pid}</span>
                     <strong className="mono" style={{ fontSize: 12.5 }}>{node.name}</strong>
                   </div>
                   <span className={`badge ${node.sev === 'CRITICAL' ? 'badge-critical' : node.sev === 'HIGH' ? 'badge-high' : node.sev === 'MEDIUM' ? 'badge-medium' : 'badge-low'}`}>

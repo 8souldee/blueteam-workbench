@@ -1,13 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
-    <meta name="description" content="BlueTeam Workbench: AMOLED Dark-Mode SOC & Incident Response Simulator, DFIR & Malware Analysis Lab, Exposure Graph, Universal Triage & SecOps Command Deck." />
+    <meta name="description" content="BlueTeam Workbench: SOC, DFIR & Incident Response Workbench — calm evidence ledger for authorized cyber defense." />
+    <script>
+      (function () {
+        try {
+          var c = localStorage.getItem('btw_theme_v2') || 'system';
+          var r = c === 'system'
+            ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+            : c;
+          document.documentElement.setAttribute('data-theme', r);
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', r === 'light' ? '#F5F7F9' : '#000000');
+        } catch (e) {}
+      })();
+    </script>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-    <title>BlueTeam Workbench — SOC &amp; Incident Response Simulator</title>
+    <title>BlueTeam Workbench — SOC &amp; Incident Response</title>
   </head>
   <body>
     <div id="root"></div>

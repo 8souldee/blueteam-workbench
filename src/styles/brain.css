@@ -1,0 +1,328 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   BlueTeam Workbench v2 — Phase 4 Live Automation Brain
+   Editorial, token-driven layout for Light & Dark themes.
+   No neon glows, no rainbow pills, stacked rows on mobile.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.br-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-5);
+  max-width: 1120px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.br-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--v2-sp-3);
+}
+
+.br-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v2-sp-2);
+  margin-bottom: var(--v2-sp-2);
+}
+
+/* ─── Pipeline Stages Strip ──────────────────────────────────────────── */
+
+.br-pipeline {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--v2-sp-2);
+}
+
+.br-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--v2-sp-3);
+  border-radius: var(--v2-radius-control);
+  border: 1px solid var(--v2-border-subtle);
+  background: var(--v2-inset);
+  min-width: 0;
+}
+
+.br-stage.is-active {
+  border-color: var(--v2-defender-border);
+  background: var(--v2-defender-tint);
+}
+
+.br-stage.is-attention {
+  border-color: var(--v2-warn-border);
+  background: var(--v2-warn-tint);
+}
+
+.br-stage-label {
+  font-size: var(--v2-text-xs);
+  color: var(--v2-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.br-stage-count {
+  font-family: var(--v2-font-mono);
+  font-size: var(--v2-text-lg);
+  font-weight: 500;
+  color: var(--v2-text-primary);
+  line-height: 1.2;
+}
+
+/* ─── Replay Controls Bar ────────────────────────────────────────────── */
+
+.br-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v2-sp-3);
+}
+
+.br-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v2-sp-2);
+}
+
+.br-scrub {
+  width: 100%;
+  accent-color: var(--v2-defender);
+  cursor: pointer;
+}
+
+/* ─── Metrics Summary Strip ──────────────────────────────────────────── */
+
+.br-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--v2-sp-3);
+}
+
+.br-metric {
+  padding: var(--v2-sp-3) var(--v2-sp-4);
+  border-radius: var(--v2-radius-panel);
+  border: 1px solid var(--v2-border-default);
+  background: var(--v2-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.br-metric-val {
+  font-family: var(--v2-font-mono);
+  font-size: var(--v2-text-xl);
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--v2-text-primary);
+}
+
+/* ─── 6 Blind-Spot Switches ──────────────────────────────────────────── */
+
+.br-switches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--v2-sp-2);
+}
+
+.br-switch {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--v2-sp-2);
+  padding: var(--v2-sp-3);
+  border-radius: var(--v2-radius-control);
+  border: 1px solid var(--v2-border-default);
+  background: var(--v2-surface);
+  color: var(--v2-text-primary);
+  text-align: left;
+  cursor: pointer;
+  min-height: 44px;
+  transition: border-color var(--v2-dur-fast) var(--v2-ease-enter), background var(--v2-dur-fast) var(--v2-ease-enter);
+}
+
+.br-switch[aria-pressed="true"] {
+  border-color: var(--v2-ok-border);
+  background: var(--v2-ok-tint);
+}
+
+.br-switch[aria-pressed="false"] {
+  border-color: var(--v2-attacker-border);
+  background: var(--v2-inset);
+}
+
+.br-switch-title {
+  font-size: var(--v2-text-sm);
+  font-weight: 500;
+  color: var(--v2-text-primary);
+}
+
+.br-switch-note {
+  font-size: var(--v2-text-xs);
+  color: var(--v2-text-muted);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+/* ─── Decisions & Stories ────────────────────────────────────────────── */
+
+.br-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--v2-sp-4);
+  align-items: start;
+}
+
+.br-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-3);
+}
+
+.br-decision-card {
+  padding: var(--v2-sp-4);
+  border-radius: var(--v2-radius-panel);
+  border: 1px solid var(--v2-border-default);
+  background: var(--v2-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-3);
+}
+
+.br-decision-card.is-approved {
+  border-color: var(--v2-ok-border);
+}
+
+.br-why-box {
+  padding: var(--v2-sp-3);
+  border-radius: var(--v2-radius-control);
+  border: 1px solid var(--v2-border-subtle);
+  background: var(--v2-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--v2-text-xs);
+}
+
+.br-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--v2-text-secondary);
+}
+
+/* ─── Event Stream (stacked responsive evidence rows) ────────────────── */
+
+.br-stream {
+  border: 1px solid var(--v2-border-default);
+  border-radius: var(--v2-radius-panel);
+  background: var(--v2-surface);
+  overflow: hidden;
+}
+
+.br-stream-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 92px 86px 96px minmax(0, 1fr);
+  gap: var(--v2-sp-3);
+  align-items: center;
+  padding: var(--v2-sp-3) var(--v2-sp-4);
+  border: none;
+  border-bottom: 1px solid var(--v2-border-subtle);
+  background: transparent;
+  color: var(--v2-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.br-stream-row:last-child {
+  border-bottom: none;
+}
+
+.br-stream-row:hover {
+  background: var(--v2-hover);
+}
+
+.br-stream-row.is-blind {
+  background: var(--v2-hatch-bg);
+}
+
+/* Inside narrow 2-column splits (Detection Studio, Scenarios), stack rows cleanly */
+.br-split .br-stream-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  align-items: start;
+}
+
+.br-page .ui-segmented {
+  flex-wrap: wrap;
+}
+
+/* ─── Rules Editor ───────────────────────────────────────────────────── */
+
+.br-rule-card {
+  padding: var(--v2-sp-4);
+  border-radius: var(--v2-radius-panel);
+  border: 1px solid var(--v2-border-default);
+  background: var(--v2-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--v2-sp-3);
+}
+
+.br-rule-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--v2-sp-2);
+}
+
+.br-rule-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v2-sp-2);
+  font-size: var(--v2-text-xs);
+}
+
+/* ─── Responsive Breakpoints ─────────────────────────────────────────── */
+
+@media (max-width: 1120px) {
+  .br-pipeline {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .br-switches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .br-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .br-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .br-switches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .br-rule-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .br-stream-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .br-pipeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

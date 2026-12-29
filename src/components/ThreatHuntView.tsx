@@ -271,7 +271,7 @@ ${DISK_ARTIFACTS.map((a) => `- \`${a.path}\` — ${a.status} | \`${a.sha256}\``)
       {tab === 'logs' && (
         <div className="col" style={{ gap: 12 }}>
           <div className="card col">
-            <label className="mono text-muted" style={{ fontSize: 11 }}>PASTE REAL SSH / NGINX / APACHE / SYSMON / APP LOGS (RUNS LOCALLY)</label>
+            <label className="mono text-muted" style={{ fontSize: 12 }}>PASTE REAL SSH / NGINX / APACHE / SYSMON / APP LOGS (RUNS LOCALLY)</label>
             <textarea className="textarea" rows={7} value={logInput} onChange={(e) => setLogInput(e.target.value)} />
           </div>
           <div className="kpi-grid">
@@ -286,7 +286,7 @@ ${DISK_ARTIFACTS.map((a) => `- \`${a.path}\` — ${a.status} | \`${a.sha256}\``)
               {logStats.attackHits.length === 0 ? (
                 <div className="alert-banner success">No brute-force, traversal, SQLi, scanner, or C2 cues matched.</div>
               ) : logStats.attackHits.map((h, i) => (
-                <div key={i} style={{ padding: 8, borderRadius: 6, border: '1px solid var(--border-subtle)', background: '#05080c', fontSize: 11.5 }}>
+                <div key={i} style={{ padding: 8, borderRadius: 6, border: '1px solid var(--border-subtle)', background: 'var(--v2-inset)', fontSize: 12 }}>
                   <span className="badge badge-critical">{h.tag}</span>
                   <span className="mono text-muted" style={{ marginLeft: 8 }}>L{h.line}</span>
                   <div className="mono text-secondary" style={{ marginTop: 4, wordBreak: 'break-all' }}>{h.sample}</div>
@@ -313,7 +313,7 @@ ${DISK_ARTIFACTS.map((a) => `- \`${a.path}\` — ${a.status} | \`${a.sha256}\``)
       {tab === 'email' && (
         <div className="grid-2">
           <div className="card col">
-            <label className="mono text-muted" style={{ fontSize: 11 }}>RAW EMAIL HEADERS (.EML / SMTP)</label>
+            <label className="mono text-muted" style={{ fontSize: 12 }}>RAW EMAIL HEADERS (.EML / SMTP)</label>
             <textarea className="textarea" rows={11} value={emailInput} onChange={(e) => setEmailInput(e.target.value)} />
           </div>
           <div className="card col">
@@ -323,13 +323,13 @@ ${DISK_ARTIFACTS.map((a) => `- \`${a.path}\` — ${a.status} | \`${a.sha256}\``)
                 {emailReport.flags.length} flag(s)
               </span>
             </div>
-            <div className="mono text-muted" style={{ fontSize: 11 }}>
+            <div className="mono text-muted" style={{ fontSize: 12 }}>
               Hops: {emailReport.received.length} | From: {emailReport.from || '—'}
             </div>
             {emailReport.flags.map((f, i) => (
               <div key={i} className="alert-banner danger" style={{ padding: 9 }}>
                 <AlertTriangle size={14} style={{ flexShrink: 0 }} />
-                <div><strong>{f.sev}: {f.title}</strong><br /><span style={{ fontSize: 11.5 }}>{f.detail}</span></div>
+                <div><strong>{f.sev}: {f.title}</strong><br /><span style={{ fontSize: 12 }}>{f.detail}</span></div>
               </div>
             ))}
             {emailReport.flags.length === 0 && (
@@ -343,11 +343,11 @@ ${DISK_ARTIFACTS.map((a) => `- \`${a.path}\` — ${a.status} | \`${a.sha256}\``)
         <div className="col" style={{ gap: 12 }}>
           <div className="grid-2">
             <div className="card col">
-              <label className="mono text-muted" style={{ fontSize: 11 }}>TRUSTED BASELINE (e.g. sshd_config / package.json)</label>
+              <label className="mono text-muted" style={{ fontSize: 12 }}>TRUSTED BASELINE (e.g. sshd_config / package.json)</label>
               <textarea className="textarea" rows={7} value={fimBase} onChange={(e) => setFimBase(e.target.value)} />
             </div>
             <div className="card col">
-              <label className="mono text-muted" style={{ fontSize: 11 }}>CURRENT STATE</label>
+              <label className="mono text-muted" style={{ fontSize: 12 }}>CURRENT STATE</label>
               <textarea className="textarea" rows={7} value={fimCurr} onChange={(e) => setFimCurr(e.target.value)} />
             </div>
           </div>
@@ -359,11 +359,11 @@ ${DISK_ARTIFACTS.map((a) => `- \`${a.path}\` — ${a.status} | \`${a.sha256}\``)
               <button className="btn btn-cyan btn-sm" onClick={computeFimHashes}>Compute SHA-256 Pair</button>
             </div>
             {fimHashes && (
-              <pre className="code-block" style={{ fontSize: 11 }}>
+              <pre className="code-block" style={{ fontSize: 12 }}>
                 {`BASELINE SHA-256: ${fimHashes.base}\nCURRENT  SHA-256: ${fimHashes.curr}\nMATCH: ${fimHashes.base === fimHashes.curr ? 'YES' : 'NO (MODIFIED)'}`}
               </pre>
             )}
-            <pre className="code-block" style={{ fontSize: 11.5 }}>
+            <pre className="code-block" style={{ fontSize: 12 }}>
               {[
                 ...fimDiff.removed.map((l) => `- ${l}`),
                 ...fimDiff.added.map((l) => `+ ${l}`),
